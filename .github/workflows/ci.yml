@@ -7,8 +7,6 @@
   "pull_request": {}
   "workflow_dispatch": {}
   "repository_dispatch": {}
-  "schedule":
-    - {"cron": "17 3 * * 1"}
 "permissions":
   "contents": "read"
 "jobs":
@@ -20,8 +18,9 @@
       "cancel-in-progress": "${{ github.ref != 'refs/heads/main' }}"
     "steps":
       - {"uses": "actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8", "with": {"fetch-depth": 0, "submodules": "recursive", "persist-credentials": false}}
-      - {"name": "Prepare declared tools", "run": "python3 dev.py toolchain install --system"}
+      - {"name": "Prepare declared tools", "run": "python3 dev.py toolchain install --system --profile tests"}
       - {"name": "Check standards", "run": "python3 dev.py check --ci --group standards"}
+      - {"name": "Test owned Python", "run": "python3 dev.py toolchain run pytest -W error"}
     "container":
       "image": "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
       "options": "--user 0"
@@ -54,7 +53,8 @@
       "matrix":
         "include":
           - {"lint_tree": "all", "sanitize": "address"}
-          - {"lint_tree": "firmware"}
+          - {"lint_tree": "cross-m33"}
+          - {"lint_tree": "cross-m0plus"}
           - {"lint_tree": "sanitize", "sanitize": "address"}
           - {"lint_tree": "sanitize", "sanitize": "thread"}
     "env":
@@ -115,25 +115,6 @@
     "container":
       "image": "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
       "options": "--user 0"
-  "check_online":
-    "runs-on": "ubuntu-26.04"
-    "if": "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch' }}"
-    "concurrency":
-      "group": "${{ github.workflow }}-online-${{ strategy.job-index || 0 }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}"
-      "cancel-in-progress": "${{ github.ref != 'refs/heads/main' }}"
-    "steps":
-      - {"uses": "actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8", "with": {"fetch-depth": 0, "submodules": "recursive", "persist-credentials": false}}
-      - {"name": "Prepare declared tools", "run": "python3 dev.py toolchain install --system --profile online"}
-      - {"name": "Check online", "run": "python3 dev.py check --ci --group online"}
-    "permissions":
-      "contents": "read"
-      "issues": "read"
-      "pull-requests": "read"
-    "env":
-      "GH_TOKEN": "${{ github.token }}"
-    "container":
-      "image": "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
-      "options": "--user 0"
   "check_firmware":
     "runs-on": "ubuntu-26.04"
     "if": "${{ github.event_name != 'schedule' }}"
@@ -143,19 +124,9 @@
     "steps":
       - {"uses": "actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8", "with": {"fetch-depth": 0, "submodules": "recursive", "persist-credentials": false}}
       - {"name": "Prepare declared tools", "run": "python3 dev.py toolchain install --system"}
-      - {"name": "Prepare firmware input 1", "run": "python3 dev.py build"}
-      - {"name": "Prepare firmware input 2", "run": "python3 dev.py gate build-warnings"}
+      - {"name": "Prepare firmware input 1", "run": "python3 dev.py build --tree cross-m33"}
+      - {"name": "Prepare firmware input 2", "run": "python3 dev.py build --tree cross-m0plus"}
       - {"name": "Check firmware", "run": "python3 dev.py check --ci --group firmware"}
-    "strategy":
-      "fail-fast": false
-      "matrix":
-        "board":
-          - "pico2_w"
-          - "pico_w"
-          - "pico2"
-          - "pico"
-    "env":
-      "HOUSE_MATRIX_BOARD": "${{ matrix.board }}"
     "container":
       "image": "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
       "options": "--user 0"

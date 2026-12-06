@@ -3,7 +3,8 @@
 Header-only C++20 utilities shared by the pico-* family, free of any Pico SDK,
 RTOS or network-stack dependency. The same headers serve host tests and
 cross-compiled firmware images. Part of the pico-* family (pico-logging,
-pico-tooling as the `infra/` submodule).
+pico-http and pico-bno085 take it as a dependency). A standalone House
+repository: House is the `infra/` submodule.
 
 Orientation for anyone working in this repository: how to build and gate it,
 how it is laid out, and the repository's invariants and traps.
@@ -36,11 +37,17 @@ or `python3 dev.py build --configure-only` first. CI runs one lint job per tree,
 each preparing with `build --configure-only`.
 
 `python3 dev.py check --list` prints every gate with its group and whether it
-applies. The footprint budgets are declared only in `pico.toml`.
+applies. The footprint budgets are declared only in
+`repo_tools/footprint.toml`.
 
-The `firmware` tree is built only where `PICO_SDK_PATH` names an SDK, as the
-family image does. `HOUSE_MATRIX_BOARD`, else `PICO_BOARD`, selects `pico2_w`
-(the default) or `pico_w`. The `sanitize` tree builds the host tree as a Debug
+The two cross trees, `cross-m33` and `cross-m0plus`, build the headers with
+`arm-none-eabi-gcc` for Cortex-M33 and Cortex-M0+ and need no SDK. They are
+declared in `house.toml` and enabled where `arm-none-eabi-g++` is on `PATH`.
+Without it the cross builds are skipped, and the compile-database and footprint
+gates fail or cannot run because the probe sources and images are missing; the
+CI image supplies the compiler. `repo_tools/profiles.py` gives
+each its core flags, a Release build and the compiler's system include
+directories for clang-tidy. The `sanitize` tree builds the host tree as a Debug
 build with the sanitiser `HOUSE_MATRIX_SANITIZE` names (`PICO_UTIL_SANITIZE`):
 `address` for AddressSanitizer and UBSan, `thread` for ThreadSanitizer and
 UBSan. It is built only when that variable is set, as the CI sanitiser legs
@@ -51,14 +58,22 @@ HOUSE_MATRIX_SANITIZE=address python3 dev.py check --group build
 HOUSE_MATRIX_SANITIZE=thread python3 dev.py check --group build
 ```
 
-The cross build uses the family's single `build-firmware/` tree. The SDK is
-initialised there, but neither probe links an SDK library. The probe's one stub
-stands in for the C library's syscalls, so the probe shows that the headers
-stand alone:
+The cross builds use `build-cross-m33/` and `build-cross-m0plus/`. Neither
+probe links an SDK library. The probe's one stub stands in for the C library's
+syscalls, so the probe shows that the headers stand alone. The `footprint` gate,
+in the `firmware` group, reads both header-probe images, so build both trees
+first:
 
 ```sh
-python3 dev.py build --tree firmware
+python3 dev.py build --tree cross-m33
+python3 dev.py build --tree cross-m0plus
+python3 dev.py gate footprint
 ```
+
+`repo_tools/` holds the repository's own House extensions: the two tree
+profiles and the footprint gate. Its tests run with
+`python3 dev.py toolchain run pytest -W error` after
+`python3 dev.py toolchain install --profile tests`.
 
 ## Layout
 
@@ -81,12 +96,18 @@ python3 dev.py build --tree firmware
   module so that a consumer needs one target.
 - `tests/<module>/`: the host suite, which mirrors `src/` (CXX-13.2). A test's
   path shows what it covers, and `src/` holds exactly the shippable surface.
-- `tests/firmware/header_probe.cpp`: the cross-compiled probe. Nothing runs it.
-  It exists so that the linker has to resolve what the headers reach (AR-2).
+- `tests/firmware/header_probe.cpp`: the cross-compiled probe, built in both
+  cross trees. Nothing runs it. It exists so that the linker has to resolve what
+  the headers reach (AR-2). `tests/firmware/cross_probe_stub.cpp` supplies the
+  syscall stub that the probes link.
 - `tests/firmware/testing_probe.cpp`: the same probe for the allocation harness,
   which the umbrella header, and so the header probe, never reaches.
 - `tests/consumer/`: a separate CMake project built against the installed
   package (AR-3).
+- `repo_tools/`: this repository's House extensions: `profiles.py` declares the
+  cross trees, and `gate_footprint.py` is the size gate, with its budgets in
+  `footprint.toml`. `tests/extensions/` tests them, and `cmake/arm-none-eabi.cmake`
+  is the toolchain file the cross trees use.
 - `docs/`: the normative specification, the deviation register and the other
   documents listed in [README.md](README.md).
 
@@ -95,8 +116,8 @@ python3 dev.py build --tree firmware
 ### House policy
 
 The pinned guides hold the rules shared by every repository that takes its gates
-from pico-tooling. Start with the
-[engineering standard](../infra/house/guides/engineering-standard/SKILL.md).
+from House. Start with the
+[engineering standard](../infra/guides/engineering-standard/SKILL.md).
 
 ### Repo specifics
 
@@ -147,6 +168,7 @@ reason.
   the installed package (AR-3), so this tree's compile database does not cover
   it, and linting it would run clang-tidy on invented flags (CXX-00.6). The
   listing is not a suppression, because that project compiles it with warnings
-  as errors. The cross probes under `tests/firmware/` are linted through the
-  firmware tree's compile database (AR-2), which is why
-  `python3 dev.py check --group lint` builds that tree as well as the host one.
+  as errors. The cross probes under `tests/firmware/` are linted through each
+  cross tree's compile database (AR-2), which is why
+  `python3 dev.py check --group lint` configures those trees as well as the host
+  one.

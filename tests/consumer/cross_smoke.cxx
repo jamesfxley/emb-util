@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: MIT
-// The staged package links every module with the SDK. This image is not run.
+// The staged package supplies every header to a freestanding cross build. The
+// unit is compiled and not linked or run.
 #include <array>
 #include <cstdint>
 #include <span>
 
-#include "pico/stdlib.h"
 #include "pico_util/pico_util.hpp"
 
-int main() {
-    stdio_init_all();
+int cross_smoke() {
     std::array<std::uint8_t, 8> buffer{};
     pico_util::write_le<std::uint16_t>(std::span<std::uint8_t>{buffer}, 0xBEEF,
                                        4);

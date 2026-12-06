@@ -1,18 +1,12 @@
 cmake_minimum_required(VERSION 3.26)
 
-# The SDK is imported before project() to select its toolchain. Firmware uses
-# a separate source because the host allocation replacements need exceptions,
-# which a freestanding image does not have.
-if(PICO_SDK_PATH)
-    include(${PICO_SDK_PATH}/external/pico_sdk_import.cmake)
-    project(pico_util_consumer_smoke LANGUAGES C CXX ASM)
-    pico_sdk_init()
-    # The SDK toolchain confines find_package to its sysroot. The installed
-    # prefix is outside it.
-    set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)
-    set(PICO_UTIL_CONSUMER_SOURCE firmware_smoke.cxx)
+project(pico_util_consumer_smoke LANGUAGES CXX)
+
+# A host consumer runs. A cross consumer has no runtime to link against, so it
+# is compiled and not linked, and nothing runs it.
+if(CMAKE_CROSSCOMPILING)
+    set(PICO_UTIL_CONSUMER_SOURCE cross_smoke.cxx)
 else()
-    project(pico_util_consumer_smoke LANGUAGES CXX)
     set(PICO_UTIL_CONSUMER_SOURCE consumer_smoke.cxx)
 endif()
 
@@ -22,7 +16,11 @@ endif()
 set(PICO_UTIL_CONSUMER_VERSION "" CACHE STRING "Requested package version")
 find_package(pico_util ${PICO_UTIL_CONSUMER_VERSION} REQUIRED)
 
-add_executable(consumer_smoke ${PICO_UTIL_CONSUMER_SOURCE})
+if(CMAKE_CROSSCOMPILING)
+    add_library(consumer_smoke OBJECT ${PICO_UTIL_CONSUMER_SOURCE})
+else()
+    add_executable(consumer_smoke ${PICO_UTIL_CONSUMER_SOURCE})
+endif()
 
 # Naming every module detects exports that the umbrella could hide transitively.
 target_link_libraries(consumer_smoke PRIVATE
@@ -34,11 +32,6 @@ target_link_libraries(consumer_smoke PRIVATE
     pico_util::result
     pico_util::testing
 )
-
-if(PICO_SDK_PATH)
-    target_link_libraries(consumer_smoke PRIVATE pico_stdlib)
-    pico_add_extra_outputs(consumer_smoke)
-endif()
 
 target_compile_features(consumer_smoke PRIVATE cxx_std_20)
 
@@ -57,7 +50,5 @@ set(PICO_UTIL_CONSUMER_WARNINGS
     -Wformat=2
     -Werror
 )
-# The SDK compiles its own sources into the firmware target, so these options
-# apply to the consumer source alone.
 set_source_files_properties(${PICO_UTIL_CONSUMER_SOURCE} PROPERTIES
     COMPILE_OPTIONS "${PICO_UTIL_CONSUMER_WARNINGS}")

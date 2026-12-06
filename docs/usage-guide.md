@@ -13,8 +13,10 @@ module, link it by name instead.
 ## Linking it
 
 The Quick start in the [README](../README.md) shows plain `FetchContent` and
-`find_package`. A family project declares product pins directly in CMake with
-`pico_family_dependency()` followed by `pico_family_make_available()`.
+`find_package`. A House project declares product pins directly in CMake with
+`house_cxx_dependency()` followed by `house_cxx_make_available()`. A pico-family
+project uses pico-tooling's `pico_family_dependency()` and
+`pico_family_make_available()`, which forward to them.
 
 ```cmake
 target_link_libraries(my_app PRIVATE pico_util::core)
@@ -177,10 +179,7 @@ and read it whenever you report status:
 
 #include <pico_util/pico_util.hpp>
 
-#include "pico/stdlib.h"
-
 int main() {
-    stdio_init_all();
     my_driver_init();  // allocations here are the baseline, not growth
 
     // Static storage, which is also where a footprint gate can see it.

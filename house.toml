@@ -1,7 +1,6 @@
-family = "infra"
-
 [house]
-platform = "infra/house"
+platform = "infra"
+repository = "https://github.com/jamesfxley/house.git"
 languages = ["cxx", "python"]
 licence = "MIT"
 
@@ -10,25 +9,59 @@ path = "."
 consumer_executables = ["consumer_smoke"]
 [packages.root.modes]
 host = "build-test-install"
-firmware = "build-install"
+cross-m33 = "build-install"
+cross-m0plus = "build-install"
 
+# The firmware group holds the size gate, which needs both cross images.
+[groups]
+firmware = []
+
+[[gates]]
+name = "footprint"
+module = "repo_tools.gate_footprint"
+group = "firmware"
+
+[[trees]]
+name = "cross-m33"
+profile = "repo_tools.profiles:cross_m33"
+
+[[trees]]
+name = "cross-m0plus"
+profile = "repo_tools.profiles:cross_m0plus"
+
+[ci]
+# The image holds arm-none-eabi-gcc, which the cross trees need.
+container = "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
+container_user = "0"
+
+# ThreadSanitizer cannot run under Docker's default seccomp filter (AR-2).
+[[ci.require]]
+group = "build"
+matrix = { build_type = ["Debug", "Release"], sanitize = ["address", "thread"] }
+container_options = "--security-opt seccomp=unconfined"
+
+# One lint job per tree; House leaves out cells for trees a library lacks.
+[[ci.require]]
+group = "lint"
+matrix = { include = [
+  { lint_tree = "all", sanitize = "address" },
+  { lint_tree = "cross-m33" },
+  { lint_tree = "cross-m0plus" },
+  { lint_tree = "sanitize", sanitize = "address" },
+  { lint_tree = "sanitize", sanitize = "thread" },
+] }
+container_options = "--security-opt seccomp=unconfined"
+prepare = ["python3 dev.py build --configure-only"]
+
+# The size gate reads the cross images.
 [[ci.require]]
 group = "firmware"
-matrix = { board = ["pico2_w", "pico_w", "pico2", "pico"] }
-prepare = ["python3 dev.py build", "python3 dev.py gate build-warnings"]
+prepare = ["python3 dev.py build --tree cross-m33", "python3 dev.py build --tree cross-m0plus"]
 
-[[packages.root.consumer_cases]]
-name = "accepts-0-1"
-tree = "host"
-consumer_args = ["-DPICO_UTIL_CONSUMER_VERSION=0.1"]
-source = "tests/consumer"
-expect = "runs"
+[sync]
+files = [".clang-format", ".clang-tidy", ".clangd", ".editorconfig", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/defect.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".devcontainer/devcontainer.json", "cmake/house_bootstrap.cmake", "dev.py"]
 
-[[packages.root.consumer_cases]]
-name = "refuses-0-2"
-tree = "host"
-consumer_args = ["-DPICO_UTIL_CONSUMER_VERSION=0.2"]
-source = "tests/consumer"
-expect = "fails"
-stage = "consumer-configure"
-message = 'Could not find a configuration file for package "pico_util"'
+[sync.overlay.devcontainer]
+name = "pico-util"
+image = "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
+runArgs = ["--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/seccomp.json"]

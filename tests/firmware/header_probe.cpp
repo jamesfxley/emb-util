@@ -52,7 +52,7 @@ int main() {
     pico_util::RingBuffer<std::uint32_t, 4, pico_util::SingleContextCounter>
         ring;
     static_cast<void>(ring.push(7));
-    // The counter links on both boards (CR-9). An ARMv6-M read-modify-write
+    // The counter links on both cores (CR-9). An ARMv6-M read-modify-write
     // would need an unavailable atomic runtime. Calling both sides and reset
     // emits every member to catch that regression.
     pico_util::RingBuffer<std::uint32_t, 4, pico_util::SpscCounter> spsc;
