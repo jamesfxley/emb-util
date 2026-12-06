@@ -62,6 +62,6 @@ prepare = ["python3 dev.py build --tree cross-m33", "python3 dev.py build --tree
 files = [".clang-format", ".clang-tidy", ".clangd", ".editorconfig", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/defect.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".devcontainer/devcontainer.json", "cmake/house_bootstrap.cmake", "dev.py"]
 
 [sync.overlay.devcontainer]
-name = "pico-util"
+name = "emb-util"
 image = "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
 runArgs = ["--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/seccomp.json"]

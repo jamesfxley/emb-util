@@ -23,15 +23,15 @@
 #include <malloc.h>
 // glibc 2.33 added mallinfo2 and deprecated mallinfo. newlib provides only
 // mallinfo.
-// PICO_UTIL_HAVE_MALLINFO and PICO_UTIL_HAVE_MALLINFO2 are feature-detection
+// EMB_UTIL_HAVE_MALLINFO and EMB_UTIL_HAVE_MALLINFO2 are feature-detection
 // flags and must be testable by #if, which a constexpr constant cannot be.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define PICO_UTIL_HAVE_MALLINFO 1
+#define EMB_UTIL_HAVE_MALLINFO 1
 #if defined(__GLIBC__) && \
     (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 33))
 // A feature-detection flag, for the reason given above.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define PICO_UTIL_HAVE_MALLINFO2 1
+#define EMB_UTIL_HAVE_MALLINFO2 1
 #endif
 #endif
 #endif
@@ -40,14 +40,14 @@
 /// Observe net heap growth since a baseline (MR-1), using uordblks (MR-2).
 /// An allocation and free that net to zero are invisible to this proxy (MR-1).
 
-namespace pico_util {
+namespace emb_util {
 
 namespace detail {
 /// Whether this build can read its allocator through mallinfo (MR-2). Under
 /// AddressSanitizer or ThreadSanitizer, allocations bypass the glibc arena that
 /// mallinfo reads, so it reads 0.
 inline constexpr bool HEAP_READABLE =
-#if !(defined(PICO_UTIL_HAVE_MALLINFO2) || defined(PICO_UTIL_HAVE_MALLINFO))
+#if !(defined(EMB_UTIL_HAVE_MALLINFO2) || defined(EMB_UTIL_HAVE_MALLINFO))
     false;
 #elif defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_THREAD__)
     false;
@@ -68,13 +68,13 @@ class HeapWatermark {
     /// Bytes in use via mallinfo2, mallinfo, or 0 if neither exists (MR-2).
     /// This is a single-threaded diagnostic. mallinfo is not thread safe.
     static std::size_t in_use_bytes() noexcept {
-#if defined(PICO_UTIL_HAVE_MALLINFO2)
+#if defined(EMB_UTIL_HAVE_MALLINFO2)
         // The caller's contract is single-threaded use, stated in the doc
         // comment.
         // NOLINTNEXTLINE(concurrency-mt-unsafe)
         const struct mallinfo2 info = mallinfo2();
         return static_cast<std::size_t>(info.uordblks);
-#elif defined(PICO_UTIL_HAVE_MALLINFO)
+#elif defined(EMB_UTIL_HAVE_MALLINFO)
         // The single-threaded contract is the same as for mallinfo2 above.
         // NOLINTNEXTLINE(concurrency-mt-unsafe)
         const struct mallinfo info = mallinfo();
@@ -115,4 +115,4 @@ class HeapWatermark {
     bool armed_ = false;
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

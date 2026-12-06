@@ -10,7 +10,7 @@
 /// An inline string with reported capacity failures (BR-1, BR-2, BR-6).
 /// Assignment and append results cannot be silently discarded (BR-7).
 
-namespace pico_util {
+namespace emb_util {
 
 /// At most `N - 1` characters, NUL-terminated even after truncation.
 template <std::size_t N>
@@ -94,4 +94,4 @@ class FixedString {
     std::size_t size_ = 0;
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

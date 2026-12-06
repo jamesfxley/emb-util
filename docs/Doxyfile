@@ -1,4 +1,4 @@
-# Doxygen configuration for the pico-util API reference.
+# Doxygen configuration for the emb-util API reference.
 #
 # infra/config/Doxyfile.base holds everything that does not vary. Only the
 # three fields below differ between repositories. Doxygen applies assignments in
@@ -9,8 +9,8 @@
 @INCLUDE_PATH = infra/config
 @INCLUDE      = Doxyfile.base
 
-PROJECT_NAME  = pico-util
-PROJECT_BRIEF = "Shared header-only utilities for the pico-* family"
+PROJECT_NAME  = emb-util
+PROJECT_BRIEF = "Header-only C++20 utilities shared between firmware repositories"
 INPUT         = src/include \
                 src/bytes/include \
                 src/containers/include \

@@ -1,23 +1,23 @@
-# pico-util
+# emb-util
 
-[![CI](https://github.com/jamesfxley/pico-util/actions/workflows/ci.yml/badge.svg)](https://github.com/jamesfxley/pico-util/actions/workflows/ci.yml)
+[![CI](https://github.com/jamesfxley/emb-util/actions/workflows/ci.yml/badge.svg)](https://github.com/jamesfxley/emb-util/actions/workflows/ci.yml)
 
-Header-only C++20 utilities shared by the pico-* family for Cortex-M0+ and
+Header-only C++20 utilities shared between firmware repositories for Cortex-M0+ and
 Cortex-M33 microcontrollers such as the Raspberry Pi Pico's RP2040 and RP2350,
 free of any Pico SDK, RTOS or network-stack dependency. The same headers compile
 for a host test build and for a cross-compiled firmware image.
 
-The library is the base layer of the family. A utility belongs here when two or
+The library is the shared base layer of the repositories that use it. A utility belongs here when two or
 more repositories have each written their own version of it.
 
 | Module | Target | What it holds |
 |---|---|---|
-| `bytes` | `pico_util::bytes` | Big- and little-endian integer access over byte spans, and `as_bytes` |
-| `heap` | `pico_util::heap` | `HeapWatermark`, which measures heap growth after initialisation |
-| `containers` | `pico_util::containers` | `FixedString`, `FlatMap`, `RingBuffer` and its wrap arithmetic. The containers have fixed capacity, and an insert into a full one fails instead of evicting an element |
-| `publish` | `pico_util::publish` | `Published<T, Strategy>`, which carries a value between an interrupt handler and mainline in either direction |
-| `testing` | `pico_util::testing` | An allocation-counting harness for showing that a path allocates nothing. The umbrella header does not include it |
-| `result` | `pico_util::result` | `Result<T, E>` for fallible returns, and `Callback` for non-owning notification |
+| `bytes` | `emb_util::bytes` | Big- and little-endian integer access over byte spans, and `as_bytes` |
+| `heap` | `emb_util::heap` | `HeapWatermark`, which measures heap growth after initialisation |
+| `containers` | `emb_util::containers` | `FixedString`, `FlatMap`, `RingBuffer` and its wrap arithmetic. The containers have fixed capacity, and an insert into a full one fails instead of evicting an element |
+| `publish` | `emb_util::publish` | `Published<T, Strategy>`, which carries a value between an interrupt handler and mainline in either direction |
+| `testing` | `emb_util::testing` | An allocation-counting harness for showing that a path allocates nothing. The umbrella header does not include it |
+| `result` | `emb_util::result` | `Result<T, E>` for fallible returns, and `Callback` for non-owning notification |
 
 ## Quick start
 
@@ -25,29 +25,29 @@ Via FetchContent:
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(pico_util
-    GIT_REPOSITORY https://github.com/jamesfxley/pico-util.git
-    GIT_TAG v0.1.0)
-FetchContent_MakeAvailable(pico_util)
+FetchContent_Declare(emb_util
+    GIT_REPOSITORY https://github.com/jamesfxley/emb-util.git
+    GIT_TAG v0.2.0)
+FetchContent_MakeAvailable(emb_util)
 
-target_link_libraries(my_target PRIVATE pico_util::core)
+target_link_libraries(my_target PRIVATE emb_util::core)
 ```
 
 Or against an installed package:
 
 ```cmake
-find_package(pico_util REQUIRED)
-target_link_libraries(my_target PRIVATE pico_util::core)
+find_package(emb_util REQUIRED)
+target_link_libraries(my_target PRIVATE emb_util::core)
 ```
 
 Then:
 
 <!-- example: readme_heap_watermark -->
 ```cpp
-#include "pico_util/pico_util.hpp"
+#include "emb_util/emb_util.hpp"
 
 // Armed once initialisation is complete, read whenever you report status.
-void on_init_complete(pico_util::HeapWatermark& watermark) { watermark.arm(); }
+void on_init_complete(emb_util::HeapWatermark& watermark) { watermark.arm(); }
 
 // A growth of 0 is a clean run only when the watermark is armed and the heap
 // can be read here, so report all three.
@@ -57,9 +57,9 @@ struct HeapStatus {
     std::size_t growth_bytes;
 };
 
-HeapStatus heap_status(const pico_util::HeapWatermark& watermark) {
+HeapStatus heap_status(const emb_util::HeapWatermark& watermark) {
     return {.armed = watermark.armed(),
-            .measuring = pico_util::HeapWatermark::measuring(),
+            .measuring = emb_util::HeapWatermark::measuring(),
             .growth_bytes = watermark.growth_bytes()};
 }
 ```
@@ -118,17 +118,17 @@ python3 dev.py build --tree cross-m0plus
   the fixed-capacity containers, the heap watermark and the allocation harness.
 - [Standing deviations](docs/deviations.md): scope-wide rule suppressions and
   their review dates.
-- [Releases](https://github.com/jamesfxley/pico-util/releases): what changed in
+- [Releases](https://github.com/jamesfxley/emb-util/releases): what changed in
   each release and what to change in your code when an API broke.
 
 ## Releases
 
 Versioning follows
 [EN-06.1](infra/standard/engineering/06-release-and-versioning.md). The
-notes on each [release](https://github.com/jamesfxley/pico-util/releases) record
+notes on each [release](https://github.com/jamesfxley/emb-util/releases) record
 what changed and, for a break, what to change in your own code (EN-06.3).
 
-The test suite checks the advertised version in `pico_util.hpp` against
+The test suite checks the advertised version in `emb_util.hpp` against
 `project(VERSION ...)`, so the two cannot drift (EN-06.2).
 
 ## AI-assisted development

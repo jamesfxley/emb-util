@@ -21,7 +21,7 @@ because it drives the design and does more than explain it.
 
 A consumer that is willing to give up `pico_malloc` could hook the allocator
 itself. That decision belongs to an application and not to a utility library
-that every image in the family links.
+that every consumer's image links.
 
 ### What would have to be true to build it
 
@@ -37,7 +37,7 @@ be additive, and `HeapWatermark` and its guarantee are unaffected (MR-1).
 
 ### Affected repositories
 
-pico-util. pico-http and pico-bno085 consume the zero-heap guarantee and would
+emb-util. pico-http and pico-bno085 consume the zero-heap guarantee and would
 not change (MR-1).
 
 ## FW-2 — On-device evidence for the publication and SPSC contracts
@@ -72,7 +72,7 @@ None. The change adds evidence and no API (`EN-06.1`).
 
 ### Affected repositories
 
-pico-util. pico-http and pico-bno085 consume the publication and ring types and
+emb-util. pico-http and pico-bno085 consume the publication and ring types and
 would gain the evidence without changing.
 
 ## FW-3 — A neutral toolchain image
@@ -101,5 +101,5 @@ None. The image is not part of the shipped package.
 
 ### Affected repositories
 
-pico-util, and any repository that takes the pico-tooling image for its
+emb-util, and any repository that takes the pico-tooling image for its
 cross compiler.

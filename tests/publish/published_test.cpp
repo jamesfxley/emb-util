@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Concurrent publication tests detect spliced values (CR-1..CR-10).
 // Complementary halves expose splices that plain counters can hide.
-#include "pico_util/publish/published.hpp"
+#include "emb_util/publish/published.hpp"
 
 #include <gtest/gtest.h>
 
@@ -17,10 +17,10 @@
 #include <type_traits>
 #include <vector>
 
-#include "pico_util/result/result.hpp"
+#include "emb_util/result/result.hpp"
 
-using pico_util::Published;
-using pico_util::PublishStrategy;
+using emb_util::Published;
+using emb_util::PublishStrategy;
 
 namespace {
 
@@ -40,12 +40,12 @@ constexpr bool is_intact(std::uint64_t value) {
 
 // A single-threaded read always validates. Exhaustion here is a defect.
 template <typename T>
-T validated(const pico_util::Result<T, pico_util::PublishedReadError>& read) {
+T validated(const emb_util::Result<T, emb_util::PublishedReadError>& read) {
     EXPECT_TRUE(read.ok()) << "the slot-ring read was not validated";
     return read.value_or(T{});
 }
 
-// Both strategies instantiate. pico_util_refuses_published_without_strategy
+// Both strategies instantiate. emb_util_refuses_published_without_strategy
 // checks that omitting the strategy fails to compile (CR-1).
 TEST(PublishedTest, BothStrategiesInstantiate) {
     static_assert(
@@ -127,7 +127,7 @@ TEST(PublishedTest, CarriesATypeThatIsNotAWholeNumberOfWords) {
     };
 
     static_assert(sizeof(Odd) == 6, "three 16-bit fields, no padding");
-    static_assert(pico_util::detail::PUBLISHED_WORD_COUNT<Odd> == 2,
+    static_assert(emb_util::detail::PUBLISHED_WORD_COUNT<Odd> == 2,
                   "six bytes span two 32-bit words -- a truncating division "
                   "would say one, and the memcpy would run off the end");
 
@@ -270,7 +270,7 @@ TEST(PublishedTest, SlotRingReaderNeverSpinsAndNeverValidatesATornValue) {
 // Validation boundaries, including 32-bit wrap, are deterministic (CR-10).
 // This pins the arithmetic that a concurrent test cannot reliably prove (CR-3).
 TEST(PublishedTest, SlotReadValidatesOnlyBelowALap) {
-    using pico_util::detail::slot_read_validates;
+    using emb_util::detail::slot_read_validates;
     // A consumer's writer contract depends on these exact values (CR-10).
     using Ring = Published<std::uint32_t, SLOT_RING>;
     static_assert(Ring::SLOT_COUNT == 4);

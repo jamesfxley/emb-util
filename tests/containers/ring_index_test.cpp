@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Direct arithmetic tests cover rings beyond RingBuffer (BR-5).
-#include "pico_util/containers/ring_index.hpp"
+#include "emb_util/containers/ring_index.hpp"
 
 #include <gtest/gtest.h>
 
 #include <concepts>
 #include <cstddef>
 
-using pico_util::ring_index;
-using pico_util::ring_run;
-using pico_util::RingCount;
-using pico_util::RingPosition;
+using emb_util::ring_index;
+using emb_util::ring_run;
+using emb_util::RingCount;
+using emb_util::RingPosition;
 
 namespace {
 
@@ -92,7 +92,7 @@ TEST(RingIndexTest, ARunFromAStartPastTheEndIsRefused) {
 template <std::size_t Capacity>
 constexpr bool BRACED_SIZES_ACCEPTED =
     requires(std::size_t first, std::size_t second) {
-        pico_util::ring_index<Capacity>({first}, {second});
+        emb_util::ring_index<Capacity>({first}, {second});
     };
 
 // Distinct types reject transposed calls and implicit conversions (BR-8).

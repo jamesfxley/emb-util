@@ -9,7 +9,7 @@
 /// ring_run() bounds a contiguous run (BR-9). Preconditions are asserted,
 /// with violations undefined under NDEBUG (BR-10).
 
-namespace pico_util {
+namespace emb_util {
 
 /// An element index below capacity, distinct from a count (BR-8).
 struct RingPosition {
@@ -69,4 +69,4 @@ template <std::size_t Capacity>
     return RingCount{length.elements < to_end ? length.elements : to_end};
 }
 
-}  // namespace pico_util
+}  // namespace emb_util

@@ -1,9 +1,9 @@
-# pico-util
+# emb-util
 
-Header-only C++20 utilities shared by the pico-* family, free of any Pico SDK,
-RTOS or network-stack dependency. The same headers serve host tests and
-cross-compiled firmware images. Part of the pico-* family (pico-logging,
-pico-http and pico-bno085 take it as a dependency). A standalone House
+Header-only C++20 utilities shared between firmware repositories, free of any
+Pico SDK, RTOS or network-stack dependency. The same headers serve host tests
+and cross-compiled firmware images. Consumers include pico-logging, pico-http
+and pico-bno085, which take it as a dependency. A standalone House
 repository: House is the `infra/` submodule.
 
 Orientation for anyone working in this repository: how to build and gate it,
@@ -20,8 +20,8 @@ python3 dev.py check --list     # name what would run, and why anything would no
 python3 dev.py check --group lint   # one group
 ```
 
-`dev.py check` is the entry point in every repository of the family. Its report
-shows whether the gates have run (`EN-01.8`).
+`dev.py check` is the entry point in every repository on the House platform.
+Its report shows whether the gates have run (`EN-01.8`).
 
 Individual gates:
 
@@ -48,7 +48,7 @@ gates fail or cannot run because the probe sources and images are missing; the
 CI image supplies the compiler. `repo_tools/profiles.py` gives
 each its core flags, a Release build and the compiler's system include
 directories for clang-tidy. The `sanitize` tree builds the host tree as a Debug
-build with the sanitiser `HOUSE_MATRIX_SANITIZE` names (`PICO_UTIL_SANITIZE`):
+build with the sanitiser `HOUSE_MATRIX_SANITIZE` names (`EMB_UTIL_SANITIZE`):
 `address` for AddressSanitizer and UBSan, `thread` for ThreadSanitizer and
 UBSan. It is built only when that variable is set, as the CI sanitiser legs
 do for each value:
@@ -77,22 +77,22 @@ profiles and the footprint gate. Its tests run with
 
 ## Layout
 
-- `src/bytes/`: `pico_util::bytes`, with big- and little-endian integer access
+- `src/bytes/`: `emb_util::bytes`, with big- and little-endian integer access
   over byte spans, and `as_bytes`. The module is header-only, so its target is
   INTERFACE and carries only its headers.
-- `src/heap/`: `pico_util::heap`, with `HeapWatermark`. Its target has the same
+- `src/heap/`: `emb_util::heap`, with `HeapWatermark`. Its target has the same
   form.
-- `src/containers/`: `pico_util::containers`, with `FixedString`, `FlatMap`,
+- `src/containers/`: `emb_util::containers`, with `FixedString`, `FlatMap`,
   `RingBuffer` and the wrap arithmetic behind it. Its target has the same form.
-- `src/publish/`: `pico_util::publish`, with `Published<T, Strategy>`. Its
+- `src/publish/`: `emb_util::publish`, with `Published<T, Strategy>`. Its
   target has the same form.
-- `src/testing/`: `pico_util::testing`, the allocation-counting harness. It is
-  in the export set. `pico_util::core` does not link it and the umbrella header
+- `src/testing/`: `emb_util::testing`, the allocation-counting harness. It is
+  in the export set. `emb_util::core` does not link it and the umbrella header
   does not reach it.
-- `src/result/`: `pico_util::result`, with `Result<T, E>` and `Callback`. Its
+- `src/result/`: `emb_util::result`, with `Result<T, E>` and `Callback`. Its
   target has the same form.
-- `src/include/pico_util/pico_util.hpp`: the umbrella header. It belongs to no
-  module (CXX-13.1) and is installed by `pico_util::core`, which links every
+- `src/include/emb_util/emb_util.hpp`: the umbrella header. It belongs to no
+  module (CXX-13.1) and is installed by `emb_util::core`, which links every
   module so that a consumer needs one target.
 - `tests/<module>/`: the host suite, which mirrors `src/` (CXX-13.2). A test's
   path shows what it covers, and `src/` holds exactly the shippable surface.
@@ -143,7 +143,7 @@ reason.
   per-allocation detection. The limit of the proxy is part of MR-1.
 - `allocation_operators.ipp` goes in exactly one translation unit per
   executable (MR-5). Do not add it to the umbrella header or to either cross
-  probe, and do not link `pico_util::testing` from `pico_util::core`.
+  probe, and do not link `emb_util::testing` from `emb_util::core`.
 - `allocation_operators.ipp` is `.ipp` and not `.hpp` because it holds a translation unit's worth
   of definitions. `misc-definitions-in-headers` would fire on each of its twenty
   definitions, and `HeaderFilterRegex: '.*'` still lets clang-tidy check the file
@@ -156,12 +156,12 @@ reason.
 - The replacement is complete so that no sanitiser build needs the harness
   compiled out (MR-7). Do not add an ASan guard.
 - The version check lives on the host test target alone, because
-  `PICO_UTIL_CMAKE_VERSION_*` on `pico_util::core` would propagate build-time
+  `EMB_UTIL_CMAKE_VERSION_*` on `emb_util::core` would propagate build-time
   values into every installed consumer (OR-1).
 - `<cstdlib>` must come before `<malloc.h>`, in an include block above the one
   that holds `<malloc.h>`. See [architecture.md](architecture.md#include-order).
 - `measuring()` is decided by the build and never by a reading (MR-8).
-  `pico_util_heap_fresh_measuring` catches an implementation that uses a reading.
+  `emb_util_heap_fresh_measuring` catches an implementation that uses a reading.
   It is linked `--as-needed` so that the C++ runtime's exception pool is not on
   its heap before `main()`.
 - `tests/consumer/` is in `.lintignore`. It is a separate project built against

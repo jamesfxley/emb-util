@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Known vectors establish byte order (DR-1..DR-4).
 // A round trip alone would pass if encoder and decoder swapped orders together.
-#include "pico_util/bytes/byte_order.hpp"
+#include "emb_util/bytes/byte_order.hpp"
 
 #include <gtest/gtest.h>
 
@@ -10,14 +10,14 @@
 #include <cstdint>
 #include <span>
 
-using pico_util::read_be;
-using pico_util::read_be_at;
-using pico_util::read_le;
-using pico_util::read_le_at;
-using pico_util::write_be;
-using pico_util::write_be_at;
-using pico_util::write_le;
-using pico_util::write_le_at;
+using emb_util::read_be;
+using emb_util::read_be_at;
+using emb_util::read_le;
+using emb_util::read_le_at;
+using emb_util::write_be;
+using emb_util::write_be_at;
+using emb_util::write_le;
+using emb_util::write_le_at;
 
 namespace {
 

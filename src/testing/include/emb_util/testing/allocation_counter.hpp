@@ -14,7 +14,7 @@
 /// translation unit per executable. Do not add that file to the umbrella or
 /// either cross probe.
 
-namespace pico_util::testing {
+namespace emb_util::testing {
 
 /// The count of allocations since the active guard armed.
 /// Callers synchronise worker lifetimes. Relaxed atomics count events only.
@@ -110,4 +110,4 @@ class AllocationGuard {
     }
 };
 
-}  // namespace pico_util::testing
+}  // namespace emb_util::testing

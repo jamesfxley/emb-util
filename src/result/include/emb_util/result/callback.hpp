@@ -10,7 +10,7 @@
 /// An empty void callback is a no-op. Non-void callbacks have no empty state
 /// (FR-5).
 
-namespace pico_util {
+namespace emb_util {
 
 /// A callback named by its function signature, such as Callback<void(int)>.
 template <typename Signature>
@@ -69,4 +69,4 @@ class Callback<Ret(Args...)> {
     void* ctx_ = nullptr;
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

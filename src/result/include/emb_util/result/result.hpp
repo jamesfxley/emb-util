@@ -10,7 +10,7 @@
 /// FR-11). The zero enumerator must mean success. Flat codes keep the type
 /// cheap and trivially copyable whenever its value is (FR-8).
 
-namespace pico_util {
+namespace emb_util {
 
 /// Flat enums or integers, whose zero state means success.
 template <typename E>
@@ -106,4 +106,4 @@ class [[nodiscard]] Result<void, E> {
     E error_;
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

@@ -12,7 +12,7 @@
 /// Fixed-capacity lookup by a caller-supplied key (BR-3, BR-4, BR-6).
 /// Entries never move. Unrelated erases leave held pointers valid (BR-4).
 
-namespace pico_util {
+namespace emb_util {
 
 /// Up to `N` entries searched by linear scan, in unspecified slot order.
 template <typename K, typename V, std::size_t N>
@@ -175,4 +175,4 @@ class FlatMap {
     std::size_t size_ = 0;
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

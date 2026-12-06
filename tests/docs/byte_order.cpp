@@ -3,7 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <pico_util/pico_util.hpp>
+#include <emb_util/emb_util.hpp>
 #include <span>
 
 namespace doc_examples {

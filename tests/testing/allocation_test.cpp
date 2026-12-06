@@ -15,21 +15,21 @@
 #include <string>
 #include <thread>
 
-#include "pico_util/bytes/as_bytes.hpp"
-#include "pico_util/bytes/byte_order.hpp"
-#include "pico_util/containers/fixed_string.hpp"
-#include "pico_util/containers/flat_map.hpp"
-#include "pico_util/containers/ring_buffer.hpp"
-#include "pico_util/heap/heap_watermark.hpp"
-#include "pico_util/publish/published.hpp"
-#include "pico_util/result/callback.hpp"
-#include "pico_util/result/result.hpp"
-#include "pico_util/testing/allocation_counter.hpp"
+#include "emb_util/bytes/as_bytes.hpp"
+#include "emb_util/bytes/byte_order.hpp"
+#include "emb_util/containers/fixed_string.hpp"
+#include "emb_util/containers/flat_map.hpp"
+#include "emb_util/containers/ring_buffer.hpp"
+#include "emb_util/heap/heap_watermark.hpp"
+#include "emb_util/publish/published.hpp"
+#include "emb_util/result/callback.hpp"
+#include "emb_util/result/result.hpp"
+#include "emb_util/testing/allocation_counter.hpp"
 
 // The operator definitions, in exactly one translation unit of this executable.
-#include "pico_util/testing/allocation_operators.ipp"  // IWYU pragma: keep, it defines the replaced operators
+#include "emb_util/testing/allocation_operators.ipp"  // IWYU pragma: keep, it defines the replaced operators
 
-using pico_util::testing::AllocationGuard;
+using emb_util::testing::AllocationGuard;
 
 namespace {
 
@@ -124,7 +124,7 @@ TEST(AllocationTest, CountingIsScopedToTheGuard) {
 
 // ASan detects mismatched allocators across all twenty named forms (MR-7).
 // Without ASan, default array/nothrow forwarding can hide missing replacements.
-// pico_util_testing_every_form_replaced checks those by symbol.
+// emb_util_testing_every_form_replaced checks those by symbol.
 template <typename Allocate, typename Release>
 void round_trip(const char* form, Allocate allocate, Release release) {
     void* block = nullptr;
@@ -220,14 +220,14 @@ TEST(AllocationTest, TheCountOutlivesTheGuard) {
 TEST(AllocationTest, NothingInThisLibraryAllocates) {
     const AllocationGuard guard;
 
-    pico_util::FixedString<64> text;
+    emb_util::FixedString<64> text;
     EXPECT_TRUE(text.assign("hello"));
     EXPECT_TRUE(text.append(" world"));
-    const auto clipped = pico_util::FixedString<4>::truncated("hello");
-    EXPECT_EQ(clipped.size(), pico_util::FixedString<4>::CAPACITY);
+    const auto clipped = emb_util::FixedString<4>::truncated("hello");
+    EXPECT_EQ(clipped.size(), emb_util::FixedString<4>::CAPACITY);
     text.clear();
 
-    pico_util::FlatMap<std::uint8_t, std::uint32_t, 8> table;
+    emb_util::FlatMap<std::uint8_t, std::uint32_t, 8> table;
     for (std::uint8_t key = 0; key < 8; ++key) {
         EXPECT_NE(table.insert_or_assign(key, key), nullptr);
     }
@@ -242,8 +242,7 @@ TEST(AllocationTest, NothingInThisLibraryAllocates) {
     EXPECT_EQ(walked, 7U);
     table.clear();
 
-    pico_util::RingBuffer<std::uint32_t, 4, pico_util::SingleContextCounter>
-        ring;
+    emb_util::RingBuffer<std::uint32_t, 4, emb_util::SingleContextCounter> ring;
     for (std::uint32_t value = 0; value < 9; ++value) {
         EXPECT_TRUE(ring.push(value));
         ring.pop();
@@ -257,37 +256,37 @@ TEST(AllocationTest, NothingInThisLibraryAllocates) {
     ring.clear();
 
     // The watermark reads the heap through mallinfo, which allocates nothing.
-    pico_util::HeapWatermark watermark;
+    emb_util::HeapWatermark watermark;
     watermark.arm();
     EXPECT_EQ(watermark.growth_bytes(), 0U);
 
-    pico_util::Published<
+    emb_util::Published<
         std::uint64_t,
-        pico_util::PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE>
+        emb_util::PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE>
         seqlock;
     seqlock.store(1);
     EXPECT_EQ(seqlock.load(), 1U);
-    pico_util::Published<
-        std::uint64_t, pico_util::PublishStrategy::SLOT_RING_READER_MAY_PREEMPT>
+    emb_util::Published<std::uint64_t,
+                        emb_util::PublishStrategy::SLOT_RING_READER_MAY_PREEMPT>
         ring_published;
     ring_published.store(2);
     EXPECT_EQ(ring_published.load().value_or(0U), 2U);
 
-    const pico_util::Result<int, TestError> ok = 1;
-    const pico_util::Result<int, TestError> bad = TestError::FAILED;
+    const emb_util::Result<int, TestError> ok = 1;
+    const emb_util::Result<int, TestError> bad = TestError::FAILED;
     EXPECT_EQ(ok.value_or(0), 1);
     EXPECT_EQ(bad.value_or(0), 0);
-    const pico_util::Callback<void(int)> unbound;
+    const emb_util::Callback<void(int)> unbound;
     unbound(1);
 
     std::array<std::uint8_t, 8> buffer{};
-    pico_util::write_be<std::uint32_t>(std::span<std::uint8_t>{buffer},
-                                       0xDEADBEEF);
-    const auto decoded = pico_util::read_le<std::uint32_t>(
-        std::span<const std::uint8_t>{buffer});
+    emb_util::write_be<std::uint32_t>(std::span<std::uint8_t>{buffer},
+                                      0xDEADBEEF);
+    const auto decoded =
+        emb_util::read_le<std::uint32_t>(std::span<const std::uint8_t>{buffer});
     EXPECT_EQ(decoded, 0xEFBEADDEU);
 
-    EXPECT_EQ(pico_util::as_bytes("pico").size(), 4U);
+    EXPECT_EQ(emb_util::as_bytes("pico").size(), 4U);
 
     EXPECT_EQ(AllocationGuard::count(), 0U);
 }

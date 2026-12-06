@@ -7,11 +7,11 @@
 
 #include <cstdint>
 
-#include "pico_util/publish/published.hpp"
-#include "pico_util/result/result.hpp"
+#include "emb_util/publish/published.hpp"
+#include "emb_util/result/result.hpp"
 
-using pico_util::Published;
-using pico_util::PublishStrategy;
+using emb_util::Published;
+using emb_util::PublishStrategy;
 
 TEST(PublishedWrapTest, ReturnsThePublishedValueAfterTheCounterWraps) {
     Published<std::uint32_t, PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE>

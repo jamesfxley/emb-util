@@ -4,10 +4,10 @@
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 
-find_program(PICO_UTIL_ARM_GCC arm-none-eabi-gcc REQUIRED)
-find_program(PICO_UTIL_ARM_GXX arm-none-eabi-g++ REQUIRED)
-set(CMAKE_C_COMPILER "${PICO_UTIL_ARM_GCC}")
-set(CMAKE_CXX_COMPILER "${PICO_UTIL_ARM_GXX}")
+find_program(EMB_UTIL_ARM_GCC arm-none-eabi-gcc REQUIRED)
+find_program(EMB_UTIL_ARM_GXX arm-none-eabi-g++ REQUIRED)
+set(CMAKE_C_COMPILER "${EMB_UTIL_ARM_GCC}")
+set(CMAKE_CXX_COMPILER "${EMB_UTIL_ARM_GXX}")
 
 # No hosted runtime exists to link a test executable during compiler checks.
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

@@ -1,6 +1,6 @@
-# pico-util
+# emb-util
 
-This repository is a header-only C++20 utility library of the pico family. Its
+This repository is a header-only C++20 utility library shared between firmware repositories. Its
 `house.toml` selects the pinned platform and package modes. Read README.md,
 CONTRIBUTING.md and docs/README.md before work.
 

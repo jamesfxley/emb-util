@@ -2,7 +2,7 @@
 // FIFO tests cross repeated wraps (BR-5).
 // Two threads establish FIFO under concurrency. Missing acquire/release
 // can still pass on x86, so ordering remains review-only (CR-9).
-#include "pico_util/containers/ring_buffer.hpp"
+#include "emb_util/containers/ring_buffer.hpp"
 
 #include <gtest/gtest.h>
 
@@ -13,9 +13,9 @@
 #include <thread>
 #include <vector>
 
-using pico_util::RingBuffer;
-using pico_util::SingleContextCounter;
-using pico_util::SpscCounter;
+using emb_util::RingBuffer;
+using emb_util::SingleContextCounter;
+using emb_util::SpscCounter;
 
 namespace {
 

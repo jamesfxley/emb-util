@@ -2,14 +2,14 @@
 // Result<T, E> (FR-1..FR-4, FR-7, FR-9, FR-11). The container is generic and
 // the error taxonomy stays in the library that owns the failures, so these
 // tests instantiate two unrelated error types in one translation unit.
-#include "pico_util/result/result.hpp"
+#include "emb_util/result/result.hpp"
 
 #include <gtest/gtest.h>
 
 #include <cstdint>
 #include <type_traits>
 
-using pico_util::Result;
+using emb_util::Result;
 
 namespace {
 
@@ -134,7 +134,7 @@ TEST(ResultTest, AcceptsAnIntegralErrorType) {
 // Whether Result<int, E> can be named. This is a concept because a requirement
 // on a type that no template parameter reaches is a hard error and not false.
 template <typename E>
-concept NamesAResult = requires { typename pico_util::Result<int, E>; };
+concept NamesAResult = requires { typename emb_util::Result<int, E>; };
 
 // Enums and integers satisfy ErrorCode (FR-7). Constraints are testable here.
 // Convertible pairs fail by static_assert and need a compile-failure probe
@@ -144,10 +144,10 @@ TEST(ResultTest, ErrorCodeRefusesAStruct) {
         int code;
     };
 
-    static_assert(pico_util::ErrorCode<BusError>);
-    static_assert(pico_util::ErrorCode<int>);
-    static_assert(!pico_util::ErrorCode<NotAnErrorCode>);
-    static_assert(!pico_util::ErrorCode<float>);
+    static_assert(emb_util::ErrorCode<BusError>);
+    static_assert(emb_util::ErrorCode<int>);
+    static_assert(!emb_util::ErrorCode<NotAnErrorCode>);
+    static_assert(!emb_util::ErrorCode<float>);
     // Result itself carries the constraint, so naming one fails to compile.
     static_assert(!NamesAResult<NotAnErrorCode>);
     SUCCEED();
@@ -185,7 +185,7 @@ TEST(ResultTest, AFailureFromTheSuccessCodeIsRefused) {
 }
 
 // Identical or convertible T/E fail to compile in
-// pico_util_refuses_result_same_type and
-// pico_util_refuses_result_convertible_types (FR-1).
+// emb_util_refuses_result_same_type and
+// emb_util_refuses_result_convertible_types (FR-1).
 
 }  // namespace
