@@ -1,19 +1,15 @@
 cmake_minimum_required(VERSION 3.26)
 
-include(cmake/pico_family_bootstrap.cmake)
-pico_family_bootstrap(PICO_UTIL)
+include(cmake/house_bootstrap.cmake)
 
-project(pico_util VERSION 0.1.0 LANGUAGES C CXX ASM)
+project(pico_util VERSION 0.1.0 LANGUAGES CXX)
 
-# The SDK is initialised to share the family's firmware tree. Shipped targets
-# link no SDK library. Firmware examples and device tests use it separately.
-house_cxx_common_settings(${PICO_UTIL_BUILD_FIRMWARE})
-pico_family_init_sdk(${PICO_UTIL_BUILD_FIRMWARE})
+# A cross build is freestanding: the helpers read CMAKE_CROSSCOMPILING.
+house_cxx_common_settings(${CMAKE_CROSSCOMPILING})
 
-# Device images compile SDK sources, so -Werror applies only to owned sources.
+# Every compiled source is owned, so -Werror applies to all of them.
 # FREESTANDING follows the helper's CMAKE_CROSSCOMPILING default.
-house_cxx_add_strict_target(pico_util_strict
-    VENDOR_SOURCES ${PICO_UTIL_BUILD_FIRMWARE})
+house_cxx_add_strict_target(pico_util_strict)
 
 # Sanitisers apply before all targets, including GoogleTest: ASan's
 # container-overflow detector needs both sides of a std::string boundary.
@@ -26,8 +22,13 @@ house_cxx_declare_tests_option(PICO_UTIL)
 # The probe forces the linker to resolve the umbrella on a freestanding
 # target (AR-2). Nothing runs it.
 # It is independent of GoogleTest and PICO_UTIL_ENABLE_TESTS, which is off in
-# cross builds.
-pico_family_declare_probe_option(PICO_UTIL)
+# cross builds. It defaults on only for a top-level cross build.
+set(PICO_UTIL_PROBE_DEFAULT OFF)
+if(PROJECT_IS_TOP_LEVEL AND CMAKE_CROSSCOMPILING)
+    set(PICO_UTIL_PROBE_DEFAULT ON)
+endif()
+option(PICO_UTIL_ENABLE_FIRMWARE_PROBE
+    "Build the cross-compiled probe image" ${PICO_UTIL_PROBE_DEFAULT})
 
 # Installation defaults on only when this is the top-level project. A parent
 # owns subproject exports and can enable this option before adding the project.
@@ -42,10 +43,6 @@ endif()
 
 if(PICO_UTIL_ENABLE_FIRMWARE_PROBE)
     add_subdirectory(tests/firmware)
-endif()
-
-if(PROJECT_IS_TOP_LEVEL AND PICO_UTIL_BUILD_FIRMWARE)
-    add_subdirectory(tests/device)
 endif()
 
 if(PICO_UTIL_ENABLE_INSTALL)

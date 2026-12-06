@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/jamesfxley/pico-util/actions/workflows/ci.yml/badge.svg)](https://github.com/jamesfxley/pico-util/actions/workflows/ci.yml)
 
-Header-only C++20 utilities shared by the pico-* family for the Raspberry Pi
-Pico (RP2040/RP2350), free of any Pico SDK, RTOS or network-stack dependency.
-The same headers compile for a host test build and for a cross-compiled
-firmware image.
+Header-only C++20 utilities shared by the pico-* family for Cortex-M0+ and
+Cortex-M33 microcontrollers such as the Raspberry Pi Pico's RP2040 and RP2350,
+free of any Pico SDK, RTOS or network-stack dependency. The same headers compile
+for a host test build and for a cross-compiled firmware image.
 
 The library is the base layer of the family. A utility belongs here when two or
 more repositories have each written their own version of it.
@@ -75,11 +75,11 @@ module to a directory, and states what belongs in this library.
 
 ## Building & tests
 
-The pico family development image has every tool that the gates need, including
-the Pico SDK. `.devcontainer/devcontainer.json` builds it from `infra/`, so open
-the repository in its dev container to use it. The `infra/` git submodule
-([pico-tooling](https://github.com/jamesfxley/pico-tooling)) carries the gates,
-the CMake helpers and the pinned guides. Clone with
+The development image has every tool that the gates need, including
+`arm-none-eabi-gcc`. `.devcontainer/devcontainer.json` selects it by digest, so
+open the repository in its dev container to use it. The `infra/` git submodule
+([House](https://github.com/jamesfxley/house)) carries the gates, the CMake
+helpers and the pinned guides. Clone with
 `git clone --recurse-submodules`, or run `git submodule update --init --recursive`
 after a plain clone.
 
@@ -90,15 +90,15 @@ python3 dev.py lint           # clang-tidy; blocking
 ```
 
 Host tests exercise the portable contracts. `tests/firmware/` compiles and
-links the headers for the target. `tests/device/` runs publication and SPSC
-handoffs between mainline and a timer interrupt. Device-test output follows the
-[pinned device convention](infra/guides/device.md#device-tests).
+links the headers for Cortex-M33 and Cortex-M0+, and the `footprint` gate holds
+each linked header probe to 8 KiB of static RAM and 32 KiB of flash. No test
+runs on a target; [future work](docs/future-work.md) records that gap.
 
-Cross-compiling the headers and device-test image, in the image that sets
-`PICO_SDK_PATH`:
+Cross-compiling the headers, with `arm-none-eabi-gcc` on `PATH`:
 
 ```sh
-python3 dev.py build --tree firmware
+python3 dev.py build --tree cross-m33
+python3 dev.py build --tree cross-m0plus
 ```
 
 ## Documentation
@@ -124,7 +124,7 @@ python3 dev.py build --tree firmware
 ## Releases
 
 Versioning follows
-[EN-06.1](infra/house/standard/engineering/06-release-and-versioning.md). The
+[EN-06.1](infra/standard/engineering/06-release-and-versioning.md). The
 notes on each [release](https://github.com/jamesfxley/pico-util/releases) record
 what changed and, for a break, what to change in your own code (EN-06.3).
 
@@ -143,14 +143,15 @@ This section is a disclosure and gives no warranty. The terms in
 
 ## Development configuration
 
-`house.toml` refers to `infra/family.toml`. The pinned family supplies the
-gates, the build trees, the CI preparation and the list of synced files. The
-product dependency pins are in `CMakeLists.txt`. `AGENTS.md` points to
-`infra/agents/AGENTS.md`.
+`house.toml` selects the pinned House platform in `infra/`, the package modes,
+the two cross trees, the footprint gate, the CI jobs and the list of synced
+files. `AGENTS.md` routes to the guides in `infra/`.
 
-House writes the root tool files, the CI workflow and
-`.devcontainer/devcontainer.json`. `python3 -m infra.pico_tooling sync` writes
-the CMake bootstrap. This repository owns `tests/.clang-tidy`, which layers on
-the root `.clang-tidy`. The family-freshness gate warns when the pinned
-infrastructure is behind the latest release and still passes. If it cannot read
-the release tags, its result is unavailable evidence and not a pass.
+`python3 dev.py sync` writes the root tool files, the CI workflow,
+`.devcontainer/devcontainer.json` and `cmake/house_bootstrap.cmake`, which
+selects one House context for CMake builds: a parent build's, else `infra/`,
+else one fetch of the pinned release. `.devcontainer/seccomp.json` is a copy of
+pico-tooling's `.devcontainer/seccomp.json`, the profile that lets
+ThreadSanitizer run in the container; it is not generated, and a new copy
+replaces it. This repository owns `tests/.clang-tidy`, which layers on the root
+`.clang-tidy`, and `repo_tools/`, which holds its House extensions.

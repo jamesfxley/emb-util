@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The usage example compiles against the SDK. Application functions are only
+// The usage example compiles in the cross trees. Application functions are only
 // declared.
 #include <cstddef>
 

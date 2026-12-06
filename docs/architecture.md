@@ -150,10 +150,11 @@ caller chooses, through the `Counter` parameter.
 
 `SpscCounter` keeps two counts, `produced_` and `consumed_`, and the element
 count is their difference. A single shared count would need a read-modify-write
-from both sides. ARMv6-M has no exclusive-access instructions, so on RP2040 a
-`fetch_add` calls the SDK's atomic runtime, which takes a spinlock with
-interrupts disabled, and an interrupt-context producer would take that lock on
-every push. With one writer per count, each side advances its own count with a
+from both sides. ARMv6-M has no exclusive-access instructions, so on Cortex-M0+
+a `fetch_add` calls an atomic runtime helper, which the Pico SDK implements as a
+spinlock with interrupts disabled, and an interrupt-context producer would take
+that lock on every push. The Cortex-M0+ cross tree links the counter with no such
+helper. With one writer per count, each side advances its own count with a
 plain load and store, which both architectures do natively.
 
 The policy does not leak, because the count is the only value that both sides
@@ -249,15 +250,15 @@ moving earlier, but the validation needs the word loads not to move after the
 counter re-read. ThreadSanitizer does not model standalone fences, and GCC warns
 about them under `-fsanitize=thread` (`-Wtsan`), which fails this build.
 
-The cost falls on ARMv6-M (RP2040), where each word access carries its own
+The cost falls on ARMv6-M (Cortex-M0+), where each word access carries its own
 `dmb`: a store or a read attempt executes N + 2 barriers for an N-word value,
-where fences needed 3. ARMv8-M (RP2350) uses its load-acquire and
+where fences needed 3. ARMv8-M (Cortex-M33) uses its load-acquire and
 store-release instructions and executes no `dmb`.
 
 Both strategies carry the payload as 32-bit atomic words and `memcpy` through a
 properly aligned local. This keeps a 64-bit payload off `__atomic_load_8`, which
-the SDK implements as a global spinlock with interrupts disabled, the opposite
-of what either strategy is for. The value is assembled in a local, so an
+the Pico SDK implements as a global spinlock with interrupts disabled, the
+opposite of what either strategy is for. The value is assembled in a local, so an
 over-aligned `T` works, because the alignment of the word array never reaches
 it.
 
