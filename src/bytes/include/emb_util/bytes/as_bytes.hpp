@@ -9,10 +9,10 @@
 /// \file as_bytes.hpp
 /// View text as transport bytes without copying (DR-5).
 
-namespace pico_util {
+namespace emb_util {
 
 // The cast below is sound only where std::uint8_t is a character type, as it is
-// on every target this family builds for. A platform where it is not should
+// on every target this library builds for. A platform where it is not should
 // fail here and not reinterpret through a type that might not alias.
 static_assert(std::is_same_v<std::uint8_t, unsigned char>,
               "as_bytes relies on std::uint8_t being a character type, which "
@@ -34,4 +34,4 @@ static_assert(std::is_same_v<std::uint8_t, unsigned char>,
     return {reinterpret_cast<const std::uint8_t*>(text.data()), text.size()};
 }
 
-}  // namespace pico_util
+}  // namespace emb_util

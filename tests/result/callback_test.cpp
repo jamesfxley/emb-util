@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Empty-callback and member-binding tests (FR-5, FR-10).
-#include "pico_util/result/callback.hpp"
+#include "emb_util/result/callback.hpp"
 
 #include <gtest/gtest.h>
 
 #include <type_traits>
 
-#include "pico_util/result/result.hpp"
+#include "emb_util/result/result.hpp"
 
-using pico_util::Callback;
+using emb_util::Callback;
 
 namespace {
 
@@ -49,7 +49,7 @@ TEST(CallbackTest, AValueReturningCallbackHasNoUnboundState) {
     static_assert(std::is_default_constructible_v<Callback<void(int)>>);
     static_assert(!std::is_default_constructible_v<Callback<int(int)>>);
     static_assert(!std::is_default_constructible_v<
-                  Callback<pico_util::Result<void, SinkError>(int)>>);
+                  Callback<emb_util::Result<void, SinkError>(int)>>);
     SUCCEED();
 }
 

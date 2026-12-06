@@ -8,12 +8,12 @@
 #include <cstdint>
 #include <utility>
 
-#include "pico_util/containers/ring_index.hpp"
+#include "emb_util/containers/ring_index.hpp"
 
 /// \file ring_buffer.hpp
 /// Fixed-capacity FIFO with explicit synchronisation (BR-5, BR-6).
 
-namespace pico_util {
+namespace emb_util {
 
 /// What a RingBuffer needs of its `Counter` parameter.
 template <typename C>
@@ -176,4 +176,4 @@ class RingBuffer {
     Counter count_;
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

@@ -8,22 +8,22 @@
 #include <span>
 #include <vector>
 
-#include "pico_util/pico_util.hpp"
-#include "pico_util/testing/allocation_counter.hpp"
+#include "emb_util/emb_util.hpp"
+#include "emb_util/testing/allocation_counter.hpp"
 
 // This header is not reached through the umbrella, by design (MR-5). This is
 // the one translation unit of the executable, as the header requires.
-#include "pico_util/testing/allocation_operators.ipp"
+#include "emb_util/testing/allocation_operators.ipp"
 
 // The consumer supplies its own error taxonomy.
 enum class SmokeError : unsigned char { NONE = 0, FAILED };
 
 int main() {
     // The umbrella must carry the version constants and reach HeapWatermark.
-    std::printf("pico_util %d.%d.%d\n", pico_util::VERSION_MAJOR,
-                pico_util::VERSION_MINOR, pico_util::VERSION_PATCH);
+    std::printf("emb_util %d.%d.%d\n", emb_util::VERSION_MAJOR,
+                emb_util::VERSION_MINOR, emb_util::VERSION_PATCH);
 
-    pico_util::HeapWatermark watermark;
+    emb_util::HeapWatermark watermark;
     if (watermark.armed() || watermark.growth_bytes() != 0U) {
         return 1;
     }
@@ -36,36 +36,36 @@ int main() {
     // The bytes module arrives through the umbrella too and is usable from a
     // consumer's own translation unit (DR-1..DR-5).
     std::array<std::uint8_t, 4> field{};
-    pico_util::write_be_at<0, std::uint32_t>(std::span<std::uint8_t, 4>{field},
-                                             0xCAFEF00D);
-    if (pico_util::read_be<std::uint32_t>(
+    emb_util::write_be_at<0, std::uint32_t>(std::span<std::uint8_t, 4>{field},
+                                            0xCAFEF00D);
+    if (emb_util::read_be<std::uint32_t>(
             std::span<const std::uint8_t>{field}) != 0xCAFEF00DU) {
         return 1;
     }
-    if (pico_util::as_bytes("pico").size() != 4U) {
+    if (emb_util::as_bytes("pico").size() != 4U) {
         return 1;
     }
 
     // The result module arrives through the umbrella too (FR-1..FR-11).
-    const pico_util::Result<int, SmokeError> good = 11;
-    const pico_util::Result<int, SmokeError> bad = SmokeError::FAILED;
+    const emb_util::Result<int, SmokeError> good = 11;
+    const emb_util::Result<int, SmokeError> bad = SmokeError::FAILED;
     if (!good.ok() || good.value() != 11 || bad.ok() ||
         bad.value_or(-1) != -1) {
         return 1;
     }
-    const pico_util::Callback<void(int)> unbound;
+    const emb_util::Callback<void(int)> unbound;
     unbound(4);
     if (static_cast<bool>(unbound)) {
         return 1;
     }
 
     // The containers module arrives through the umbrella too (BR-1..BR-16).
-    auto label = pico_util::FixedString<16>::truncated("pico");
-    pico_util::FlatMap<int, int, 4> table;
+    auto label = emb_util::FixedString<16>::truncated("pico");
+    emb_util::FlatMap<int, int, 4> table;
     if (table.insert_or_assign(1, 10) == nullptr) {
         return 1;
     }
-    pico_util::RingBuffer<int, 4, pico_util::SingleContextCounter> ring;
+    emb_util::RingBuffer<int, 4, emb_util::SingleContextCounter> ring;
     if (!ring.push(5)) {
         return 1;
     }
@@ -74,18 +74,18 @@ int main() {
         return 1;
     }
     // The umbrella also reaches the ring arithmetic used by pico-http.
-    const pico_util::RingPosition next = pico_util::ring_index<4>(
-        pico_util::RingPosition{3}, pico_util::RingCount{2});
-    if (next.index != 1U || pico_util::ring_run<4>(pico_util::RingPosition{3},
-                                                   pico_util::RingCount{2})
-                                    .elements != 1U) {
+    const emb_util::RingPosition next = emb_util::ring_index<4>(
+        emb_util::RingPosition{3}, emb_util::RingCount{2});
+    if (next.index != 1U ||
+        emb_util::ring_run<4>(emb_util::RingPosition{3}, emb_util::RingCount{2})
+                .elements != 1U) {
         return 1;
     }
 
     // The publish module arrives through the umbrella too (CR-1..CR-10).
-    pico_util::Published<
+    emb_util::Published<
         std::uint64_t,
-        pico_util::PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE>
+        emb_util::PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE>
         edge;
     if (edge.published()) {
         return 1;
@@ -97,9 +97,9 @@ int main() {
 
     // Sibling test trees consume the installed harness (MR-5, MR-6).
     {
-        const pico_util::testing::AllocationGuard counted;
+        const emb_util::testing::AllocationGuard counted;
         const std::vector<char> probe(256, 'y');
-        if (pico_util::testing::AllocationGuard::count() == 0U) {
+        if (emb_util::testing::AllocationGuard::count() == 0U) {
             return 1;
         }
     }
@@ -107,6 +107,6 @@ int main() {
     // HeapWatermark also works in a consumer's translation unit (MR-1).
     const std::vector<char> block(std::size_t{64} * 1024, 'x');
     std::printf("growth=%zu in_use=%zu\n", watermark.growth_bytes(),
-                pico_util::HeapWatermark::in_use_bytes());
+                emb_util::HeapWatermark::in_use_bytes());
     return 0;
 }

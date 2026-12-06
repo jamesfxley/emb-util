@@ -5,18 +5,17 @@
 #include <array>
 #include <cstdint>
 
-#include "pico_util/containers/fixed_string.hpp"
-#include "pico_util/containers/flat_map.hpp"
+#include "emb_util/containers/fixed_string.hpp"
+#include "emb_util/containers/flat_map.hpp"
 
 namespace {
 
 struct Wide {
     std::array<std::uint8_t, 4096> body{};
-    pico_util::FixedString<33> text =
-        pico_util::FixedString<33>::truncated("OK");
+    emb_util::FixedString<33> text = emb_util::FixedString<33>::truncated("OK");
 };
 
-using Map = pico_util::FlatMap<int, Wide, 4>;
+using Map = emb_util::FlatMap<int, Wide, 4>;
 
 bool try_emplace(Map& map, int key) { return map.try_emplace(key) != nullptr; }
 

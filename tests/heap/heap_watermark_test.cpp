@@ -2,7 +2,7 @@
 // HeapWatermark must report steady-state growth (MR-1). These tests check
 // arming (MR-8) and clamping, and skip the growth cases where the heap cannot
 // be read (MR-2).
-#include "pico_util/heap/heap_watermark.hpp"
+#include "emb_util/heap/heap_watermark.hpp"
 
 #include <gtest/gtest.h>
 
@@ -13,14 +13,14 @@
 #include <memory>
 #include <vector>
 
-using pico_util::HeapWatermark;
+using emb_util::HeapWatermark;
 
 // On glibc 2.33 or later the header takes the mallinfo2 branch. Without this
 // check the suite would also pass on the fallback, which reads 0 and skips the
 // growth cases (MR-2).
 #if defined(__GLIBC__) &&                                           \
     (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 33)) && \
-    !defined(PICO_UTIL_HAVE_MALLINFO2)
+    !defined(EMB_UTIL_HAVE_MALLINFO2)
 #error \
     "glibc 2.33 or later provides mallinfo2(), and the header did not take it"
 #endif

@@ -1,4 +1,4 @@
-# pico-util documentation
+# emb-util documentation
 
 | Document | What it is | Read it when |
 |---|---|---|
@@ -11,7 +11,7 @@
 | [deviations.md](deviations.md) | Standing (scope-wide) deviations from the coding standard, each with a rationale, a risk assessment and a review date | Adding or reviewing a suppression |
 | [deviation-budget.txt](deviation-budget.txt) | Per-language suppression ceilings, which only ratchet down | Adding or reviewing a suppression |
 | [requirement-prefixes.txt](requirement-prefixes.txt) | The requirement prefix convention that review checks | Adding a requirement under a new prefix |
-| [GitHub Releases](https://github.com/jamesfxley/pico-util/releases) | What changed in each release, and what to change in your code when an API broke | Upgrading across a release |
+| [GitHub Releases](https://github.com/jamesfxley/emb-util/releases) | What changed in each release, and what to change in your code when an API broke | Upgrading across a release |
 
 The specification is the only normative document here. `architecture.md`
 describes the implementation as it is. Work that is deliberately not done is an

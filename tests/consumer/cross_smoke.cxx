@@ -5,13 +5,13 @@
 #include <cstdint>
 #include <span>
 
-#include "pico_util/pico_util.hpp"
+#include "emb_util/emb_util.hpp"
 
 int cross_smoke() {
     std::array<std::uint8_t, 8> buffer{};
-    pico_util::write_le<std::uint16_t>(std::span<std::uint8_t>{buffer}, 0xBEEF,
-                                       4);
-    pico_util::HeapWatermark watermark;
+    emb_util::write_le<std::uint16_t>(std::span<std::uint8_t>{buffer}, 0xBEEF,
+                                      4);
+    emb_util::HeapWatermark watermark;
     watermark.arm();
     return buffer[4] == 0xEF ? 0 : 1;
 }

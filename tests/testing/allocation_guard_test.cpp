@@ -4,9 +4,9 @@
 // death-test matchers, outside code this library owns.
 #include <gtest/gtest.h>
 
-#include "pico_util/testing/allocation_counter.hpp"
+#include "emb_util/testing/allocation_counter.hpp"
 
-using pico_util::testing::AllocationGuard;
+using emb_util::testing::AllocationGuard;
 
 namespace {
 
@@ -28,15 +28,15 @@ TEST(AllocationGuardTest, NestingIsRefused) {
 // always zero here. CountingIsScopedToTheGuard checks re-zeroing with
 // allocations (MR-6).
 TEST(AllocationGuardTest, AGuardDisarmsSoALaterGuardMayArm) {
-    ASSERT_FALSE(pico_util::testing::counting_armed());
+    ASSERT_FALSE(emb_util::testing::counting_armed());
     {
         const AllocationGuard first;
-        EXPECT_TRUE(pico_util::testing::counting_armed());
+        EXPECT_TRUE(emb_util::testing::counting_armed());
     }
-    EXPECT_FALSE(pico_util::testing::counting_armed());
+    EXPECT_FALSE(emb_util::testing::counting_armed());
 
     const AllocationGuard second;
-    EXPECT_TRUE(pico_util::testing::counting_armed());
+    EXPECT_TRUE(emb_util::testing::counting_armed());
 }
 
 }  // namespace

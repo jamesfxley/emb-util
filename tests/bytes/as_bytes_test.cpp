@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Address equality distinguishes aliasing from a copy of the same bytes (DR-5).
-#include "pico_util/bytes/as_bytes.hpp"
+#include "emb_util/bytes/as_bytes.hpp"
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-using pico_util::as_bytes;
+using emb_util::as_bytes;
 
 namespace {
 

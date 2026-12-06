@@ -1,4 +1,4 @@
-# pico-util Architecture
+# emb-util Architecture
 
 This document describes the implementation and is not normative. The guarantees
 are in [technical-specification.md](technical-specification.md).
@@ -12,21 +12,21 @@ C++20 requirement, and nothing else crosses the link.
 
 | File | Target | Holds |
 |---|---|---|
-| `pico_util.hpp` | `pico_util::core` | Umbrella header and the advertised version constants |
-| `pico_util/bytes/byte_order.hpp` | `pico_util::bytes` | `read_be`/`read_le`/`write_be`/`write_le` and their compile-time-offset counterparts |
-| `pico_util/bytes/as_bytes.hpp` | `pico_util::bytes` | `as_bytes` |
-| `pico_util/heap/heap_watermark.hpp` | `pico_util::heap` | `HeapWatermark` |
-| `pico_util/result/result.hpp` | `pico_util::result` | `Result<T, E>` and `Result<void, E>` |
-| `pico_util/result/callback.hpp` | `pico_util::result` | `Callback<Ret(Args...)>` |
-| `pico_util/containers/fixed_string.hpp` | `pico_util::containers` | `FixedString<N>` |
-| `pico_util/containers/flat_map.hpp` | `pico_util::containers` | `FlatMap<K, V, N>` |
-| `pico_util/containers/ring_buffer.hpp` | `pico_util::containers` | `RingBuffer<T, N, Counter>` and its two counter policies |
-| `pico_util/containers/ring_index.hpp` | `pico_util::containers` | `ring_index<Capacity>`, `ring_run<Capacity>`, `RingPosition`, `RingCount` |
-| `pico_util/publish/published.hpp` | `pico_util::publish` | `Published<T, Strategy>`, both strategies |
-| `pico_util/testing/allocation_counter.hpp` | `pico_util::testing` | `AllocationGuard` and the counting bodies |
-| `pico_util/testing/allocation_operators.ipp` | `pico_util::testing` | The twenty replaced allocation functions. The extension `.ipp` marks it as a translation unit and not a header |
+| `emb_util.hpp` | `emb_util::core` | Umbrella header and the advertised version constants |
+| `emb_util/bytes/byte_order.hpp` | `emb_util::bytes` | `read_be`/`read_le`/`write_be`/`write_le` and their compile-time-offset counterparts |
+| `emb_util/bytes/as_bytes.hpp` | `emb_util::bytes` | `as_bytes` |
+| `emb_util/heap/heap_watermark.hpp` | `emb_util::heap` | `HeapWatermark` |
+| `emb_util/result/result.hpp` | `emb_util::result` | `Result<T, E>` and `Result<void, E>` |
+| `emb_util/result/callback.hpp` | `emb_util::result` | `Callback<Ret(Args...)>` |
+| `emb_util/containers/fixed_string.hpp` | `emb_util::containers` | `FixedString<N>` |
+| `emb_util/containers/flat_map.hpp` | `emb_util::containers` | `FlatMap<K, V, N>` |
+| `emb_util/containers/ring_buffer.hpp` | `emb_util::containers` | `RingBuffer<T, N, Counter>` and its two counter policies |
+| `emb_util/containers/ring_index.hpp` | `emb_util::containers` | `ring_index<Capacity>`, `ring_run<Capacity>`, `RingPosition`, `RingCount` |
+| `emb_util/publish/published.hpp` | `emb_util::publish` | `Published<T, Strategy>`, both strategies |
+| `emb_util/testing/allocation_counter.hpp` | `emb_util::testing` | `AllocationGuard` and the counting bodies |
+| `emb_util/testing/allocation_operators.ipp` | `emb_util::testing` | The twenty replaced allocation functions. The extension `.ipp` marks it as a translation unit and not a header |
 
-`pico_util::core` links every shipped module except `testing`, so one include
+`emb_util::core` links every shipped module except `testing`, so one include
 and one link reach the whole library. A consumer that wants only one module may
 link it by name. The module targets are exported for that purpose.
 
@@ -127,9 +127,10 @@ makes any such pair fail to compile and names the fix. A constraint on the
 constructors cannot do this: whatever stops the error constructor from claiming
 the argument also removes the only way to report an error.
 
-The family rule is that a library owns the taxonomy of the failures it can
-produce and must not re-export a dependency's error type at its own public API.
-A `PicoUtilError` in this library would break that rule from the bottom.
+The rule this library shares with its consumers is that a library owns the
+taxonomy of the failures it can produce and must not re-export a dependency's
+error type at its own public API.
+An `EmbUtilError` in this library would break that rule from the bottom.
 
 `Callback` sits beside `Result` because both cross a seam. A fallible call
 returns a `Result`, and a notification that the caller cannot return through
@@ -184,7 +185,7 @@ knows it at compile time, and the position and the count are distinct types
 
 `FlatMap` serves fixed-capacity lookup by a caller-supplied key. It uses a
 linear scan and an insert into a full map fails. At the single-digit to
-low-double-digit sizes of the family's tables, a linear scan is smaller and
+low-double-digit sizes of its consumers' tables, a linear scan is smaller and
 faster than a hash and needs no hashing support from the key. Entries stay in
 their slots: packing them on erase would invalidate unrelated pointers held
 across callbacks and relocate values that can be kilobytes wide.
@@ -272,9 +273,9 @@ duplicate-symbol link error. That loud failure is intended, because a quiet one
 would mean two counters and a test that passed by accident.
 
 For this reason the file is outside the umbrella and outside both cross probes,
-and `pico_util::core` does not link `pico_util::testing`. Reaching the
+and `emb_util::core` does not link `emb_util::testing`. Reaching the
 definitions through an umbrella include would put them into every translation
-unit that included `pico_util.hpp`. The counting header,
+unit that included `emb_util.hpp`. The counting header,
 `allocation_counter.hpp`, is inline and harmless anywhere. The umbrella never
 reaches it either, so it has a cross probe of its own,
 `tests/firmware/testing_probe.cpp`.
@@ -338,7 +339,7 @@ restore the bad order.
 ## The version pin
 
 `VERSION_MAJOR`, `VERSION_MINOR` and `VERSION_PATCH` in the umbrella header and
-`project(pico_util VERSION ...)` record one fact twice. The test target receives
+`project(emb_util VERSION ...)` record one fact twice. The test target receives
 the CMake values as compile definitions and compares the constants of the header
 against those. A literal copied from the header would compare the header with
 itself.

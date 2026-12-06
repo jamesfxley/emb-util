@@ -1,12 +1,12 @@
-# Using pico-util
+# Using emb-util
 
-The library is a set of header-only utilities shared by the pico-* family.
+The library is a set of header-only utilities shared between firmware repositories.
 Nothing in it depends on the Pico SDK, an RTOS or a network stack (AR-1), so the
 same headers serve the host tests and the cross build without a conditional at
 the call site (AR-2).
 
 There are six modules, each an `INTERFACE` target of its own. The
-[README](../README.md) lists them. `pico_util::core` links all of them except
+[README](../README.md) lists them. `emb_util::core` links all of them except
 `testing`, so one include and one link reach the library. To use only one
 module, link it by name instead.
 
@@ -19,14 +19,14 @@ project uses pico-tooling's `pico_family_dependency()` and
 `pico_family_make_available()`, which forward to them.
 
 ```cmake
-target_link_libraries(my_app PRIVATE pico_util::core)
+target_link_libraries(my_app PRIVATE emb_util::core)
 ```
 
 The umbrella header pulls in everything except the testing harness:
 
 <!-- example: umbrella_include -->
 ```cpp
-#include <pico_util/pico_util.hpp>
+#include <emb_util/emb_util.hpp>
 ```
 
 ## Choosing a byte-order family
@@ -39,11 +39,11 @@ when you write the call, as it usually is for a fixed protocol header:
 ```cpp
 // Bound checked by the type: reading past the end does not compile.
 const std::span<const std::uint8_t, 4> header{bytes};
-const auto length = pico_util::read_le_at<0, std::uint16_t>(header);
+const auto length = emb_util::read_le_at<0, std::uint16_t>(header);
 
 // Runtime offset, dynamic extent, no bounds check. The caller has already
 // validated the length -- that is the precondition, and it is not checked here.
-const auto field = pico_util::read_be<std::uint32_t>(payload, offset);
+const auto field = emb_util::read_be<std::uint32_t>(payload, offset);
 ```
 
 ## Choosing a publication strategy
@@ -89,7 +89,7 @@ against `E{}`, so the zero enumerator of your enum must be its success state:
 ```cpp
 enum class BusError : std::uint8_t { NONE = 0, TIMEOUT, NACK };
 
-pico_util::Result<int, BusError> read(bool timed_out) {
+emb_util::Result<int, BusError> read(bool timed_out) {
     if (timed_out) {
         return BusError::TIMEOUT;   // neither return names Result
     }
@@ -116,13 +116,13 @@ result draws a diagnostic, and a build with warnings as errors fails:
 
 <!-- example: capacity_refusal -->
 ```cpp
-pico_util::FixedString<8> header;
+emb_util::FixedString<8> header;
 if (!header.assign(value)) {
     // `value` did not fit. Decide here; the string holds the prefix.
 }
 
 // Deliberately accepting the loss says so by name:
-const auto label = pico_util::FixedString<16>::truncated("pico");
+const auto label = emb_util::FixedString<16>::truncated("pico");
 
 // And where a failed push genuinely does not matter, cast it away at the site:
 static_cast<void>(ring.push(sample));
@@ -135,22 +135,22 @@ nothing at the call site to say so and no way to recover the fact afterwards.
 
 ## Allocation harness
 
-The umbrella header does not reach `pico_util::testing` and `pico_util::core`
+The umbrella header does not reach `emb_util::testing` and `emb_util::core`
 does not link it. Link it explicitly, and include the operator definitions in
 exactly one translation unit of each test executable:
 
 <!-- example: allocation_harness -->
 ```cpp
-#include "pico_util/testing/allocation_counter.hpp"
+#include "emb_util/testing/allocation_counter.hpp"
 // One TU per executable. A second include is a duplicate-symbol link error.
-#include "pico_util/testing/allocation_operators.ipp"
+#include "emb_util/testing/allocation_operators.ipp"
 
 TEST(MyDriver, ServiceAllocatesNothing) {
     MyDriver driver;
     driver.init();
-    const pico_util::testing::AllocationGuard guard;
+    const emb_util::testing::AllocationGuard guard;
     driver.service();
-    EXPECT_EQ(pico_util::testing::AllocationGuard::count(), 0U);
+    EXPECT_EQ(emb_util::testing::AllocationGuard::count(), 0U);
 }
 ```
 
@@ -177,19 +177,19 @@ and read it whenever you report status:
 ```cpp
 #include <cstddef>
 
-#include <pico_util/pico_util.hpp>
+#include <emb_util/emb_util.hpp>
 
 int main() {
     my_driver_init();  // allocations here are the baseline, not growth
 
     // Static storage, which is also where a footprint gate can see it.
-    static pico_util::HeapWatermark heap;
+    static emb_util::HeapWatermark heap;
     heap.arm();
 
     for (;;) {
         service();
         // however you report status
-        report_heap(heap.armed(), pico_util::HeapWatermark::measuring(),
+        report_heap(heap.armed(), emb_util::HeapWatermark::measuring(),
                     heap.growth_bytes());
     }
 }
@@ -213,7 +213,7 @@ baseline:
 
 <!-- example: heap_in_use -->
 ```cpp
-const std::size_t now = pico_util::HeapWatermark::in_use_bytes();
+const std::size_t now = emb_util::HeapWatermark::in_use_bytes();
 ```
 
 Use it for a one-off reading. Use an armed instance when the question is about
@@ -268,8 +268,8 @@ changed interface:
 
 <!-- example: version_check -->
 ```cpp
-static_assert(pico_util::VERSION_MAJOR == 0 && pico_util::VERSION_MINOR == 1,
-              "written against pico_util 0.1");
+static_assert(emb_util::VERSION_MAJOR == 0 && emb_util::VERSION_MINOR == 1,
+              "written against emb_util 0.1");
 ```
 
 The literal is the consumer's statement of what it depends on. The version

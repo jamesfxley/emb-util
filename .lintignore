@@ -13,7 +13,7 @@
 # reason.
 
 # The installed-package consumer (tests/consumer) is a separate CMake project
-# configured against an installed pico_util and built by the `consumer` gate.
+# configured against an installed emb_util and built by the `consumer` gate.
 # This tree's build never references it, so its translation unit is in neither
 # half of the merged compile database.
 tests/consumer/*

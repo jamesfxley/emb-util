@@ -2,7 +2,7 @@
 // FixedString<N> (BR-1, BR-2, BR-13). The boundary cases are the test: a string
 // of exactly CAPACITY must fit, and an append that does not fit must leave the
 // contents unchanged.
-#include "pico_util/containers/fixed_string.hpp"
+#include "emb_util/containers/fixed_string.hpp"
 
 #include <gtest/gtest.h>
 
@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <utility>
 
-using pico_util::FixedString;
+using emb_util::FixedString;
 
 namespace {
 

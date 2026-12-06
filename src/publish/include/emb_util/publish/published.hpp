@@ -8,14 +8,14 @@
 #include <cstring>
 #include <type_traits>
 
-#include "pico_util/result/result.hpp"
+#include "emb_util/result/result.hpp"
 
 /// \file published.hpp
 /// Publication across two contexts (CR-1..CR-10) using 32-bit atomic words
 /// (CR-5). A seqlock suits a reader that cannot preempt the writer. A slot ring
 /// suits one that can. There is no default strategy (CR-1).
 
-namespace pico_util {
+namespace emb_util {
 
 namespace detail {
 
@@ -245,4 +245,4 @@ class Published<T, PublishStrategy::SLOT_RING_READER_MAY_PREEMPT> {
     std::atomic<bool> published_{false};
 };
 
-}  // namespace pico_util
+}  // namespace emb_util

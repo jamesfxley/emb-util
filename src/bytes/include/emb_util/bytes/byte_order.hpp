@@ -13,7 +13,7 @@
 /// Shifts use unsigned values and amounts. uint8_t promotes to signed int,
 /// and literal shift amounts are signed. Neither is visible at the call site.
 
-namespace pico_util {
+namespace emb_util {
 
 /// Signed or unsigned integers of 2, 4 or 8 bytes, excluding bool and
 /// characters.
@@ -125,4 +125,4 @@ constexpr void write_le_at(std::span<std::uint8_t, Extent> bytes, T value) {
     write_le<T>(bytes, value, Offset);
 }
 
-}  // namespace pico_util
+}  // namespace emb_util

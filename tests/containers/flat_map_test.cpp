@@ -2,7 +2,7 @@
 // Fixed-capacity map tests (BR-3, BR-4, BR-6, BR-14, BR-15).
 // Entries stay in place after unrelated erases (BR-4). Entry order is
 // unspecified, so assertions check the set of remaining keys, never the order.
-#include "pico_util/containers/flat_map.hpp"
+#include "emb_util/containers/flat_map.hpp"
 
 #include <gtest/gtest.h>
 
@@ -13,7 +13,7 @@
 #include <set>
 #include <type_traits>
 
-using pico_util::FlatMap;
+using emb_util::FlatMap;
 
 namespace {
 
