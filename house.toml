@@ -2,6 +2,7 @@
 platform = "infra"
 repository = "https://github.com/jamesfxley/house.git"
 languages = ["cxx", "python"]
+toolchains = ["arm-none-eabi"]
 licence = "MIT"
 
 [packages.root]
@@ -29,16 +30,9 @@ profile = "repo_tools.profiles:cross_m33"
 name = "cross-m0plus"
 profile = "repo_tools.profiles:cross_m0plus"
 
-[ci]
-# The image holds arm-none-eabi-gcc, which the cross trees need.
-container = "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
-container_user = "0"
-
-# ThreadSanitizer cannot run under Docker's default seccomp filter (AR-2).
 [[ci.require]]
 group = "build"
 matrix = { build_type = ["Debug", "Release"], sanitize = ["address", "thread"] }
-container_options = "--security-opt seccomp=unconfined"
 
 # One lint job per tree; House leaves out cells for trees a library lacks.
 [[ci.require]]
@@ -50,7 +44,6 @@ matrix = { include = [
   { lint_tree = "sanitize", sanitize = "address" },
   { lint_tree = "sanitize", sanitize = "thread" },
 ] }
-container_options = "--security-opt seccomp=unconfined"
 prepare = ["python3 dev.py build --configure-only"]
 
 # The size gate reads the cross images.
@@ -63,5 +56,5 @@ files = [".clang-format", ".clang-tidy", ".clangd", ".editorconfig", ".github/IS
 
 [sync.overlay.devcontainer]
 name = "emb-util"
-image = "ghcr.io/jamesfxley/pico-tooling@sha256:2be78b00b122fe64c18bd2a4900c6be7b8b51471b3dbe3b701024d4b6b83d0e9"
+build = { dockerfile = "Dockerfile", context = ".." }
 runArgs = ["--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/seccomp.json"]
