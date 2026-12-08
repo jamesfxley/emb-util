@@ -28,7 +28,7 @@ namespace emb_util {
 /// Major version component.
 inline constexpr int VERSION_MAJOR = 0;
 /// Minor version component.
-inline constexpr int VERSION_MINOR = 1;
+inline constexpr int VERSION_MINOR = 2;
 /// Patch version component.
 inline constexpr int VERSION_PATCH = 0;
 
