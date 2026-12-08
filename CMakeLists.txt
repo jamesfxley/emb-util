@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.26)
 
 include(cmake/house_bootstrap.cmake)
 
-project(emb_util VERSION 0.1.0 LANGUAGES CXX)
+project(emb_util VERSION 0.2.0 LANGUAGES CXX)
 
 # A cross build is freestanding: the helpers read CMAKE_CROSSCOMPILING.
 house_cxx_common_settings(${CMAKE_CROSSCOMPILING})
