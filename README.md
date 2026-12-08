@@ -75,9 +75,11 @@ module to a directory, and states what belongs in this library.
 
 ## Building & tests
 
-The development image has every tool that the gates need, including
-`arm-none-eabi-gcc`. `.devcontainer/devcontainer.json` selects it by digest, so
-open the repository in its dev container to use it. The `infra/` git submodule
+The development container holds every native tool that the gates need,
+including `arm-none-eabi-gcc`. `.devcontainer/devcontainer.json` builds it from
+`.devcontainer/Dockerfile`, so open the repository in its dev container to use
+it, and run `python3 dev.py toolchain install --profile tests` once to prepare
+the Python tools. The `infra/` git submodule
 ([House](https://github.com/jamesfxley/house)) carries the gates, the CMake
 helpers and the pinned guides. Clone with
 `git clone --recurse-submodules`, or run `git submodule update --init --recursive`
@@ -150,8 +152,11 @@ files. `AGENTS.md` routes to the guides in `infra/`.
 `python3 dev.py sync` writes the root tool files, the CI workflow,
 `.devcontainer/devcontainer.json` and `cmake/house_bootstrap.cmake`, which
 selects one House context for CMake builds: a parent build's, else `infra/`,
-else one fetch of the pinned release. `.devcontainer/seccomp.json` is a copy of
-pico-tooling's `.devcontainer/seccomp.json`, the profile that lets
-ThreadSanitizer run in the container; it is not generated, and a new copy
-replaces it. This repository owns `tests/.clang-tidy`, which layers on the root
-`.clang-tidy`, and `repo_tools/`, which holds its House extensions.
+else one fetch of the pinned release. `.devcontainer/seccomp.json` is Docker
+Engine 29.8.2's default seccomp profile plus one rule that allows
+`personality(ADDR_NO_RANDOMIZE)`. ThreadSanitizer re-executes itself with that
+flag, and Docker's default profile refuses it, so the development container
+runs with this profile. It is not generated; taking a newer engine's default
+means adding the same rule to it. This repository owns `tests/.clang-tidy`,
+which layers on the root `.clang-tidy`, and `repo_tools/`, which holds its
+House extensions.

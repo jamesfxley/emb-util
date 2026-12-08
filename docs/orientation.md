@@ -45,13 +45,14 @@ The two cross trees, `cross-m33` and `cross-m0plus`, build the headers with
 declared in `house.toml` and enabled where `arm-none-eabi-g++` is on `PATH`.
 Without it the cross builds are skipped, and the compile-database and footprint
 gates fail or cannot run because the probe sources and images are missing; the
-CI image supplies the compiler. `repo_tools/profiles.py` gives
-each its core flags, a Release build and the compiler's system include
-directories for clang-tidy. The `sanitize` tree builds the host tree as a Debug
-build with the sanitiser `HOUSE_MATRIX_SANITIZE` names (`EMB_UTIL_SANITIZE`):
-`address` for AddressSanitizer and UBSan, `thread` for ThreadSanitizer and
-UBSan. It is built only when that variable is set, as the CI sanitiser legs
-do for each value:
+CI runner and the development container install the compiler.
+`repo_tools/profiles.py` gives each cross tree its core flags, a Release build
+and the compiler's system include directories for clang-tidy. The `sanitize`
+tree builds the host tree as a Debug build with the sanitiser
+`HOUSE_MATRIX_SANITIZE` names (`EMB_UTIL_SANITIZE`): `address` for
+AddressSanitizer and UBSan, `thread` for ThreadSanitizer and UBSan. It is
+built only when that variable is set, as the CI sanitiser legs do for each
+value:
 
 ```sh
 HOUSE_MATRIX_SANITIZE=address python3 dev.py check --group build

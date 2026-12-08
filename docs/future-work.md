@@ -75,31 +75,8 @@ None. The change adds evidence and no API (`EN-06.1`).
 emb-util. pico-http and pico-bno085 consume the publication and ring types and
 would gain the evidence without changing.
 
-## FW-3 — A neutral toolchain image
+## FW-3 — Built
 
-### What is absent
-
-The continuous-integration jobs and the development container use the image
-published for pico-tooling, selected by digest, because it holds
-`arm-none-eabi-gcc`. This repository names no image of its own.
-
-### Why it is not built
-
-The image is already pinned and tested, and a second image is a repository to
-build, publish and keep current.
-
-### What would have to be true to build it
-
-A published image that holds the toolchain `house.toml` and the gates need,
-`arm-none-eabi-gcc` among them, with no dependency on pico-tooling. The
-`ci.container` digest and the `image` of the development container would then
-change together.
-
-### Version cost
-
-None. The image is not part of the shipped package.
-
-### Affected repositories
-
-emb-util, and any repository that takes the pico-tooling image for its
-cross compiler.
+`house.toml` opts in to House's `arm-none-eabi` toolchain, which CI installs on
+the runner and the development container's Dockerfile installs in the image. No
+image is published for this repository.
