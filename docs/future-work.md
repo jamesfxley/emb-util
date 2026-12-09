@@ -72,8 +72,9 @@ None. The change adds evidence and no API (`EN-06.1`).
 
 ### Affected repositories
 
-emb-util. pico-http and pico-bno085 consume the publication and ring types and
-would gain the evidence without changing.
+emb-util; pico-time (pico-time:FW-4), whose wall clock publishes through the
+slot-ring strategy to interrupt readers. pico-http and pico-bno085 consume the
+publication and ring types and would gain the evidence without changing.
 
 ## FW-3 — Built
 
