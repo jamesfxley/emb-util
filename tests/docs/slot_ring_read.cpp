@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // The bounded slot-ring read from the usage guide.
 #include <cstdint>
-#include <emb_util/emb_util.hpp>
-#include <emb_util/publish/published.hpp>
+
+#include "emb_util/emb_util.hpp"
+#include "emb_util/publish/published.hpp"
 
 namespace doc_examples {
 void use(std::int64_t offset);

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The static reading, which needs no armed instance.
 #include <cstddef>
-#include <emb_util/emb_util.hpp>
+
+#include "emb_util/emb_util.hpp"
 
 namespace doc_examples {
 void heap_in_use() {

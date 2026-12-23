@@ -3,8 +3,6 @@
 // Complementary halves expose splices that plain counters can hide.
 #include "emb_util/publish/published.hpp"
 
-#include <gtest/gtest.h>
-
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -16,6 +14,8 @@
 #include <thread>
 #include <type_traits>
 #include <vector>
+
+#include <gtest/gtest.h>
 
 #include "emb_util/result/result.hpp"
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Threads::Threads supports the SPSC concurrency test.
 house_cxx_add_module_test(emb_util containers
     SOURCES fixed_string_test.cpp flat_map_test.cpp ring_buffer_test.cpp
@@ -27,10 +28,16 @@ foreach(EMB_UTIL_PROBE_CASE
         "5;ring_buffer_push" "6;ring_buffer_acquire")
     list(GET EMB_UTIL_PROBE_CASE 0 EMB_UTIL_PROBE_N)
     list(GET EMB_UTIL_PROBE_CASE 1 EMB_UTIL_PROBE_WHAT)
-    emb_util_refusal(emb_util_refuses_discarded_${EMB_UTIL_PROBE_WHAT}
-        emb_util::containers ${EMB_UTIL_PROBE_N} "nodiscard")
+    house_cxx_add_refusal_test(
+        emb_util_refuses_discarded_${EMB_UTIL_PROBE_WHAT} PACKAGE emb_util
+        SOURCE refusal_probe.cpp DEFINITIONS PROBE=${EMB_UTIL_PROBE_N}
+        LIBRARIES emb_util::containers EXPECT "nodiscard")
 endforeach()
-emb_util_refusal(emb_util_refuses_flat_map_throwing_value
-    emb_util::containers 7 "constructor to be noexcept")
-emb_util_refusal(emb_util_refuses_ring_buffer_without_counter
-    emb_util::containers 8 "template argument")
+house_cxx_add_refusal_test(emb_util_refuses_flat_map_throwing_value
+    PACKAGE emb_util
+    SOURCE refusal_probe.cpp DEFINITIONS PROBE=7
+    LIBRARIES emb_util::containers EXPECT "constructor to be noexcept")
+house_cxx_add_refusal_test(emb_util_refuses_ring_buffer_without_counter
+    PACKAGE emb_util
+    SOURCE refusal_probe.cpp DEFINITIONS PROBE=8
+    LIBRARIES emb_util::containers EXPECT "template argument")

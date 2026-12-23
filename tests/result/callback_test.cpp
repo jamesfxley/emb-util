@@ -2,9 +2,9 @@
 // Empty-callback and member-binding tests (FR-5, FR-10).
 #include "emb_util/result/callback.hpp"
 
-#include <gtest/gtest.h>
-
 #include <type_traits>
+
+#include <gtest/gtest.h>
 
 #include "emb_util/result/result.hpp"
 

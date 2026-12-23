@@ -2,11 +2,11 @@
 // Address equality distinguishes aliasing from a copy of the same bytes (DR-5).
 #include "emb_util/bytes/as_bytes.hpp"
 
-#include <gtest/gtest.h>
-
 #include <cstdint>
 #include <string>
 #include <string_view>
+
+#include <gtest/gtest.h>
 
 using emb_util::as_bytes;
 

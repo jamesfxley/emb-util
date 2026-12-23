@@ -15,6 +15,11 @@
 // the one translation unit of the executable, as the header requires.
 #include "emb_util/testing/allocation_operators.ipp"
 
+// The installed headers and the package version agree.
+static_assert(emb_util::VERSION_MAJOR == EMB_UTIL_FOUND_VERSION_MAJOR &&
+              emb_util::VERSION_MINOR == EMB_UTIL_FOUND_VERSION_MINOR &&
+              emb_util::VERSION_PATCH == EMB_UTIL_FOUND_VERSION_PATCH);
+
 // The consumer supplies its own error taxonomy.
 enum class SmokeError : unsigned char { NONE = 0, FAILED };
 

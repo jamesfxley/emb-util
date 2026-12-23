@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.26)
 
 project(emb_util_consumer_smoke LANGUAGES CXX)
@@ -10,11 +11,15 @@ else()
     set(EMB_UTIL_CONSUMER_SOURCE consumer_smoke.cxx)
 endif()
 
+# house_cxx_strict_consumer comes from House's modules, which the consumer gate
+# adds to CMAKE_MODULE_PATH. A configuration by hand passes
+# -DCMAKE_MODULE_PATH=<checkout>/infra/cxx/cmake.
+include(house_consumer)
+
 # Only an out-of-tree consumer can detect missing installed headers.
 # The merged compile database has no entry for this unit, so .lintignore
 # must exclude it. The .cxx extension is still enumerated by the lint gate.
-set(EMB_UTIL_CONSUMER_VERSION "" CACHE STRING "Requested package version")
-find_package(emb_util ${EMB_UTIL_CONSUMER_VERSION} REQUIRED)
+find_package(emb_util CONFIG REQUIRED)
 
 if(CMAKE_CROSSCOMPILING)
     add_library(consumer_smoke OBJECT ${EMB_UTIL_CONSUMER_SOURCE})
@@ -35,20 +40,14 @@ target_link_libraries(consumer_smoke PRIVATE
 
 target_compile_features(consumer_smoke PRIVATE cxx_std_20)
 
-# Warnings fail here because .lintignore excludes these units from clang-tidy.
-# House's CMake helpers, such as house_cxx_add_strict_target(), are unavailable
-# in this standalone installed-package consumer, so strict options are stated
-# directly.
-set(EMB_UTIL_CONSUMER_WARNINGS
-    -Wall
-    -Wextra
-    -Wpedantic
-    -Wconversion
-    -Wsign-conversion
-    -Wshadow
-    -Wold-style-cast
-    -Wformat=2
-    -Werror
+# The source asserts that the installed headers carry the version of the package
+# that was found.
+target_compile_definitions(consumer_smoke PRIVATE
+    EMB_UTIL_FOUND_VERSION_MAJOR=${emb_util_VERSION_MAJOR}
+    EMB_UTIL_FOUND_VERSION_MINOR=${emb_util_VERSION_MINOR}
+    EMB_UTIL_FOUND_VERSION_PATCH=${emb_util_VERSION_PATCH}
 )
-set_source_files_properties(${EMB_UTIL_CONSUMER_SOURCE} PROPERTIES
-    COMPILE_OPTIONS "${EMB_UTIL_CONSUMER_WARNINGS}")
+
+# Warnings fail here, in installed headers too, because .lintignore excludes
+# these units from clang-tidy.
+house_cxx_strict_consumer(consumer_smoke)

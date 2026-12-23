@@ -3,12 +3,12 @@
 // A round trip alone would pass if encoder and decoder swapped orders together.
 #include "emb_util/bytes/byte_order.hpp"
 
-#include <gtest/gtest.h>
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <span>
+
+#include <gtest/gtest.h>
 
 using emb_util::read_be;
 using emb_util::read_be_at;

@@ -4,12 +4,12 @@
 // contents unchanged.
 #include "emb_util/containers/fixed_string.hpp"
 
-#include <gtest/gtest.h>
-
 #include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
+
+#include <gtest/gtest.h>
 
 using emb_util::FixedString;
 

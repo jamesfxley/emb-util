@@ -2,8 +2,6 @@
 // Allocation harness tests (MR-5..MR-7, MR-9) and utility checks (BR-6).
 // Replaced operators affect every test in this executable, so it is separate.
 // Guards surround the statements under test to exclude framework reporting.
-#include <gtest/gtest.h>
-
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -14,6 +12,8 @@
 #include <span>
 #include <string>
 #include <thread>
+
+#include <gtest/gtest.h>
 
 #include "emb_util/bytes/as_bytes.hpp"
 #include "emb_util/bytes/byte_order.hpp"

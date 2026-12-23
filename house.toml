@@ -1,7 +1,7 @@
 [house]
 platform = "infra"
 repository = "https://github.com/jamesfxley/house.git"
-languages = ["cxx", "python"]
+languages = ["cxx"]
 toolchains = ["arm-none-eabi"]
 licence = "MIT"
 
@@ -13,46 +13,31 @@ host = "build-test-install"
 cross-m33 = "build-install"
 cross-m0plus = "build-install"
 
-# The firmware group holds the size gate, which needs both cross images.
-[groups]
-firmware = []
-
-[[gates]]
-name = "footprint"
-module = "repo_tools.gate_footprint"
-group = "firmware"
-
 [[trees]]
 name = "cross-m33"
-profile = "repo_tools.profiles:cross_m33"
+profile = "house.cross:cortex_m33"
 
 [[trees]]
 name = "cross-m0plus"
-profile = "repo_tools.profiles:cross_m0plus"
+profile = "house.cross:cortex_m0plus"
 
-[[ci.require]]
-group = "build"
-matrix = { build_type = ["Debug", "Release"], sanitize = ["address", "thread"] }
+# The budgets of the header probe on each core (CXX-11.6).
+[[footprint]]
+name = "header probe, Cortex-M33"
+tree = "cross-m33"
+image = "tests/firmware/emb_util_header_probe.elf"
+ram_kib = 8
+flash_kib = 32
 
-# One lint job per tree; House leaves out cells for trees a library lacks.
-[[ci.require]]
-group = "lint"
-matrix = { include = [
-  { lint_tree = "all", sanitize = "address" },
-  { lint_tree = "cross-m33" },
-  { lint_tree = "cross-m0plus" },
-  { lint_tree = "sanitize", sanitize = "address" },
-  { lint_tree = "sanitize", sanitize = "thread" },
-] }
-prepare = ["python3 dev.py build --configure-only"]
-
-# The size gate reads the cross images.
-[[ci.require]]
-group = "firmware"
-prepare = ["python3 dev.py build --tree cross-m33", "python3 dev.py build --tree cross-m0plus"]
+[[footprint]]
+name = "header probe, Cortex-M0+"
+tree = "cross-m0plus"
+image = "tests/firmware/emb_util_header_probe.elf"
+ram_kib = 8
+flash_kib = 32
 
 [sync]
-files = [".clang-format", ".clang-tidy", ".clangd", ".editorconfig", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/defect.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".devcontainer/devcontainer.json", "cmake/house_bootstrap.cmake", "dev.py"]
+files = [".clang-format", ".clang-tidy", ".clangd", ".editorconfig", ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/defect.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".devcontainer/devcontainer.json", "cmake/house_bootstrap.cmake", "dev.py"]
 
 [sync.overlay.devcontainer]
 name = "emb-util"

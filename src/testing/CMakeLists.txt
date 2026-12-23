@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # The shipped harness serves sibling test trees (MR-5..MR-7, MR-9).
 # The operator definitions in allocation_operators.ipp must not arrive through
 # an umbrella include.

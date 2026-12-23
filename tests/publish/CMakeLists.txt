@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Two threads exercise publication under concurrency.
 house_cxx_add_module_test(emb_util publish
     SOURCES published_test.cpp
@@ -20,7 +21,11 @@ endif()
 
 # Compile-failure probes check the strategy and payload type (CR-1, CR-7).
 emb_util_refusal_probe(emb_util_publish_probe emb_util::publish)
-emb_util_refusal(emb_util_refuses_published_without_strategy
-    emb_util::publish 1 "template argument")
-emb_util_refusal(emb_util_refuses_published_non_trivial_payload
-    emb_util::publish 2 "copied through memcpy")
+house_cxx_add_refusal_test(emb_util_refuses_published_without_strategy
+    PACKAGE emb_util
+    SOURCE refusal_probe.cpp DEFINITIONS PROBE=1
+    LIBRARIES emb_util::publish EXPECT "template argument")
+house_cxx_add_refusal_test(emb_util_refuses_published_non_trivial_payload
+    PACKAGE emb_util
+    SOURCE refusal_probe.cpp DEFINITIONS PROBE=2
+    LIBRARIES emb_util::publish EXPECT "copied through memcpy")

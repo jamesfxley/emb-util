@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The README's Quick start, at namespace scope as a reader would paste it.
 #include <cstddef>
-#include <emb_util/emb_util.hpp>
+
+#include "emb_util/emb_util.hpp"
 
 namespace doc_examples {
 #include "readme_heap_watermark.inc"

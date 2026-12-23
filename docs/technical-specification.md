@@ -71,11 +71,10 @@ operations the subset reaches. This paragraph does not promise an exhaustiveness
 that the harness does not have.
 
 The cross-compiled header probe is bounded, in each of the two cross trees, at
-<= 8 KiB of static RAM and <= 32 KiB of flash (every `LOAD` section), and the
-repository's footprint gate (`repo_tools/gate_footprint.py`, budgets in
-`repo_tools/footprint.toml`) checks both. Static RAM counts `ALLOC` sections
-except `LOAD, READONLY` sections with equal VMA and LMA, and except `.heap` and
-`.stack*` reservations.
+<= 8 KiB of static RAM and <= 32 KiB of flash (every `LOAD` section). House's
+`footprint` gate checks both against the `[[footprint]]` rows of `house.toml`
+(house:AR-38). Static RAM counts `ALLOC` sections except `LOAD, READONLY`
+sections with equal VMA and LMA, and except `.heap` and `.stack*` reservations.
 The budget has both halves because a header that starts carrying static state
 shows up in one and a header that starts carrying tables shows up in the other.
 newlib's malloc and stdio structures dominate the RAM figure, so the budget is
@@ -236,7 +235,7 @@ ThreadSanitizer it takes minutes.
 |---|---|---|
 | AR-1 | `src/include/emb_util/emb_util.hpp` — the include set; the host build and the cross-compiled header probe | The umbrella pulls in no SDK, RTOS or network header. What fails when one appears is the host build, which has none on its include path, and the cross probe, which links no SDK library. |
 | AR-2 | CI `build`, `lint` and `firmware` jobs; `tests/firmware/header_probe.cpp`, `tests/firmware/testing_probe.cpp` | The same headers compile under the host toolchain and under `arm-none-eabi-gcc` for Cortex-M33 and Cortex-M0+ with no consumer-side conditionals, and the cross probes link with no SDK library: `header_probe.cpp` through the umbrella, and `testing_probe.cpp` the allocation harness's counting header, proving compilation compatibility of the header, guard and count only; host allocation tests establish allocation behavior. |
-| AR-3 | `tests/consumer/` — `consumer_smoke`, built and run by the `consumer` gate | A separate CMake project resolves `find_package(emb_util)` and compiles against the installed headers alone. The `accepts-0-1` case accepts 0.1; `refuses-0-2` fails at configure for 0.2. |
+| AR-3 | `tests/consumer/` — `consumer_smoke`, built by the `consumer` gate in the host and cross trees and run on the host | A separate CMake project resolves `find_package(emb_util)` and compiles against the installed headers alone, under strict warnings that apply to those headers too, and their version constants equal the version of the package it found. |
 | MR-1 | `tests/heap/heap_watermark_test.cpp` — `ReportsGrowthHeldAfterArming` | A held 64 KiB block reports growth of at least its own size; releasing it drops the reading below that. |
 | MR-2 | `src/heap/include/emb_util/heap/heap_watermark.hpp` — the `EMB_UTIL_HAVE_MALLINFO*` arms; `tests/heap/heap_watermark_test.cpp` skips where `measuring()` is false | On glibc 2.33 or later `heap_watermark_test.cpp` fails to compile unless the header took the `mallinfo2()` arm, and the suite passes there. Newlib's `mallinfo()` arm is compiled and linked by the cross-compiled header probe and not run. The report-0 arm, taken by every C library other than glibc and newlib, is compiled nowhere and is review-only. |
 | MR-3 | `tests/heap/heap_watermark_test.cpp` — `ArmingLatchesTheBaseline`, `ReArmingRebaselines` | Growth reads 0 immediately after each `arm()`. |

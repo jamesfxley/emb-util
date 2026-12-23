@@ -4,9 +4,9 @@
 // be read (MR-2).
 #include "emb_util/heap/heap_watermark.hpp"
 
-#include <gtest/gtest.h>
-
 #include <cstddef>
+
+#include <gtest/gtest.h>
 #if defined(__GLIBC__)
 #include <features.h>
 #endif

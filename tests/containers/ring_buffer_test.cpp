@@ -4,14 +4,14 @@
 // can still pass on x86, so ordering remains review-only (CR-9).
 #include "emb_util/containers/ring_buffer.hpp"
 
-#include <gtest/gtest.h>
-
 #include <array>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <thread>
 #include <vector>
+
+#include <gtest/gtest.h>
 
 using emb_util::RingBuffer;
 using emb_util::SingleContextCounter;

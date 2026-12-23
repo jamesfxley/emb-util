@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Symbols detect all twenty replacements (MR-5). Default array/nothrow
 # forwarding can reach a replaced scalar function and hide a missing form.
 #   cmake -DNM=<nm> -DEXECUTABLE=<path> -P every_form_replaced.cmake

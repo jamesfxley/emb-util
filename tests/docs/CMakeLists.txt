@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Examples are read from Markdown at configure time. Harnesses supply what the
 # examples omit, so an API change that breaks an example fails this build.
 house_cxx_add_doc_examples(emb_util_doc_examples PACKAGE emb_util

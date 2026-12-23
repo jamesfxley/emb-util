@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Frames stay below the 4 KiB value. Resetting through a temporary would put
 # that value on the stack (BR-16).
 #   cmake -DSU_DIR=<object dir> -DLIMIT=<bytes> -P flat_map_stack.cmake

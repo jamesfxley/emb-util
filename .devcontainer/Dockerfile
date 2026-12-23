@@ -1,14 +1,15 @@
+# SPDX-License-Identifier: MIT
 # Development container for emb-util: the Ubuntu release CI runs on, with the
 # native tools that `python3 dev.py toolchain install --system` selects for
-# house.toml, and clangd for the editor. Python tools are prepared in the
-# workspace by `python3 dev.py toolchain install`. Nothing is published.
+# house.toml, and clangd for the editor. Nothing is published.
 FROM ubuntu:26.04@sha256:c098726dd9b9733f3e885f8de0ef375206a311b0a317eadc40d347b1115fb944
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-# House needs Python and its venv module to run the install, and certificates
-# for its downloads; the gates need git. sudo lets the remote user install a
-# tool that a newer House pin declares without rebuilding the image.
+# House needs Python to run the install, its venv module for a tool that comes as
+# a Python package and certificates for downloads; the gates need git. sudo lets
+# the remote user install a tool that a newer House pin declares without
+# rebuilding the image.
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
         ca-certificates git python3 python3-venv sudo \
