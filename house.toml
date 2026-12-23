@@ -13,22 +13,28 @@ host = "build-test-install"
 cross-m33 = "build-install"
 cross-m0plus = "build-install"
 
-# The firmware group holds the size gate, which needs both cross images.
-[groups]
-firmware = []
-
-[[gates]]
-name = "footprint"
-module = "repo_tools.gate_footprint"
-group = "firmware"
-
 [[trees]]
 name = "cross-m33"
-profile = "repo_tools.profiles:cross_m33"
+profile = "house.cross:cortex_m33"
 
 [[trees]]
 name = "cross-m0plus"
-profile = "repo_tools.profiles:cross_m0plus"
+profile = "house.cross:cortex_m0plus"
+
+# The budgets of the header probe on each core (CXX-11.6).
+[[footprint]]
+name = "header probe, Cortex-M33"
+tree = "cross-m33"
+image = "tests/firmware/emb_util_header_probe.elf"
+ram_kib = 8
+flash_kib = 32
+
+[[footprint]]
+name = "header probe, Cortex-M0+"
+tree = "cross-m0plus"
+image = "tests/firmware/emb_util_header_probe.elf"
+ram_kib = 8
+flash_kib = 32
 
 [[ci.require]]
 group = "build"

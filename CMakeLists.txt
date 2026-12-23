@@ -24,12 +24,7 @@ house_cxx_declare_tests_option(EMB_UTIL)
 # target (AR-2). Nothing runs it.
 # It is independent of GoogleTest and EMB_UTIL_ENABLE_TESTS, which is off in
 # cross builds. It defaults on only for a top-level cross build.
-set(EMB_UTIL_PROBE_DEFAULT OFF)
-if(PROJECT_IS_TOP_LEVEL AND CMAKE_CROSSCOMPILING)
-    set(EMB_UTIL_PROBE_DEFAULT ON)
-endif()
-option(EMB_UTIL_ENABLE_FIRMWARE_PROBE
-    "Build the cross-compiled probe image" ${EMB_UTIL_PROBE_DEFAULT})
+house_cxx_declare_probe_option(EMB_UTIL)
 
 # Installation defaults on only when this is the top-level project. A parent
 # owns subproject exports and can enable this option before adding the project.
