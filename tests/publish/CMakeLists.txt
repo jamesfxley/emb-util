@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Two threads exercise publication under concurrency.
 house_cxx_add_module_test(emb_util publish
     SOURCES published_test.cpp

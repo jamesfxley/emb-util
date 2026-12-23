@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.26)
 
 include(cmake/house_bootstrap.cmake)

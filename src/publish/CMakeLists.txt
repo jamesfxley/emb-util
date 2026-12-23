@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Cross-context value publication (CR-1..CR-10).
 add_library(emb_util_publish INTERFACE)
 add_library(emb_util::publish ALIAS emb_util_publish)

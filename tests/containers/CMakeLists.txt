@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Threads::Threads supports the SPSC concurrency test.
 house_cxx_add_module_test(emb_util containers
     SOURCES fixed_string_test.cpp flat_map_test.cpp ring_buffer_test.cpp

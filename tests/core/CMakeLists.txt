@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # The test builds against the umbrella header alone, so it checks the public
 # surface and not one header in isolation.
 house_cxx_add_module_test(emb_util core

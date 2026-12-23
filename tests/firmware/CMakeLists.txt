@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # These libnosys stubs warn at link time. --defsym binds each name to
 # cross_probe_stub.cpp's stub without a C++ declaration of a C library name.
 # GNU ld documents binding a symbol to an existing symbol's address:

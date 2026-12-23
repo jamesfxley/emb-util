@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Fixed-capacity containers (BR-1..BR-16, and CR-9 for the SPSC counter).
 add_library(emb_util_containers INTERFACE)
 add_library(emb_util::containers ALIAS emb_util_containers)

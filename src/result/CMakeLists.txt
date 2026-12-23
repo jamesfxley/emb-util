@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Fallible returns and non-owning callbacks (FR-1..FR-11).
 add_library(emb_util_result INTERFACE)
 add_library(emb_util::result ALIAS emb_util_result)

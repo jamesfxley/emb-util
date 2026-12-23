@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Tests are added after src/ so their module targets already exist. Keeping
 # tests outside src/ means rules over shipped sources need no test exclusions.
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Wire-format byte access in both byte orders, over fixed-extent and
 # dynamic-extent spans (DR-1..DR-5).
 add_library(emb_util_bytes INTERFACE)

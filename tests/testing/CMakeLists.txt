@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # The counter is exercised on utility allocation checks (BR-6, MR-5).
 # A separate executable keeps the program-wide replacement out of other tests.
 find_package(Threads REQUIRED)

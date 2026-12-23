@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Builds one compile-fail probe and passes only if the build fails with the
 # EXPECT diagnostic, so an unrelated build failure does not count.
 #   cmake -DBUILD_DIR=<dir> -DTARGET=<target> -DEXPECT=<regex> -P expect_refusal.cmake

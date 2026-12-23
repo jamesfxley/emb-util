@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Heap-growth observation after initialisation (MR-1..MR-4, MR-8).
 add_library(emb_util_heap INTERFACE)
 add_library(emb_util::heap ALIAS emb_util_heap)
