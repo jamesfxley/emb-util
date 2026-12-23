@@ -2,6 +2,7 @@
 // An empty readable heap must still report measuring() (MR-8).
 // Only a bare main() avoids GoogleTest's allocations and models zero-heap
 // firmware (MR-1).
+#include "emb_util/heap/detail/libc_heap.hpp"
 #include "emb_util/heap/heap_watermark.hpp"
 
 int main() {

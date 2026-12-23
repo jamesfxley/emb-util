@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <cassert>
-#include <type_traits>
-#include <utility>
-
 /// \file callback.hpp
 /// A non-owning function and context pointer, without allocation (FR-5).
 /// An empty void callback is a no-op. Non-void callbacks have no empty state
 /// (FR-5).
+
+#include <cassert>
+#include <type_traits>
+#include <utility>
 
 namespace emb_util {
 
@@ -38,7 +38,9 @@ class Callback<Ret(Args...)> {
     }
 
     /// \return whether a function is bound.
-    constexpr explicit operator bool() const { return fn_ != nullptr; }
+    [[nodiscard]] constexpr explicit operator bool() const {
+        return fn_ != nullptr;
+    }
 
     /// Invoke the bound function with forwarded arguments.
     /// An empty void callback does nothing.
@@ -55,7 +57,7 @@ class Callback<Ret(Args...)> {
     /// Bind a non-const member function without taking ownership (FR-10).
     /// The object must outlive the callback. A const member does not bind.
     template <typename T, Ret (T::*Method)(Args...)>
-    static Callback bind(T* obj) {
+    [[nodiscard]] static Callback bind(T* obj) {
         return Callback(
             [](void* ctx, Args... args) -> Ret {
                 return (static_cast<T*>(ctx)->*Method)(

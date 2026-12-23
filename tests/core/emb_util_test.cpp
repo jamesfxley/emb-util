@@ -11,8 +11,8 @@
 
 namespace {
 
-// CMake supplies the expected version. Copying header literals would hide drift
-// (OR-1).
+// CMake supplies the expected version. Copying header literals would hide
+// drift.
 TEST(EmbUtil, VersionMatchesTheBuildSystem) {
     EXPECT_EQ(emb_util::VERSION_MAJOR, EMB_UTIL_CMAKE_VERSION_MAJOR);
     EXPECT_EQ(emb_util::VERSION_MINOR, EMB_UTIL_CMAKE_VERSION_MINOR);

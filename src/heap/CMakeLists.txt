@@ -7,6 +7,7 @@ target_sources(emb_util_heap INTERFACE
     FILE_SET HEADERS
     BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
     FILES
+        include/emb_util/heap/detail/libc_heap.hpp
         include/emb_util/heap/heap_watermark.hpp
 )
 

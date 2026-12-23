@@ -15,7 +15,9 @@ has an ID and the traceability matrix maps it to a test.
 | Contents | Header-only utilities shared between firmware repositories and free of any SDK dependency: heap-growth observability, wire-format byte access, fallible-return and callback primitives, fixed-capacity containers and the ring wrap arithmetic beneath them, cross-context value publication, and an allocation-counting test harness; the installed CMake package a consumer finds them through, and the version constants it can check them by |
 | Out of scope | Anything requiring the Pico SDK, an RTOS, a network stack, or dynamic allocation of its own |
 
-API stability: the public API follows semantic versioning, as
+The public API uses `namespace emb_util` and the `emb_util/` header prefix. The
+`emb_util::detail` namespace and the headers under a `detail/` directory are not
+part of it. The public API follows semantic versioning, as
 [EN-06.1](../infra/standard/engineering/06-release-and-versioning.md)
 defines.
 
@@ -70,15 +72,15 @@ guard and counts zero. BR-6 states the guarantee and its row states which
 operations the subset reaches. This paragraph does not promise an exhaustiveness
 that the harness does not have.
 
-The cross-compiled header probe is bounded, in each of the two cross trees, at
-<= 8 KiB of static RAM and <= 32 KiB of flash (every `LOAD` section). House's
-`footprint` gate checks both against the `[[footprint]]` rows of `house.toml`
-(house:AR-38). Static RAM counts `ALLOC` sections except `LOAD, READONLY`
-sections with equal VMA and LMA, and except `.heap` and `.stack*` reservations.
-The budget has both halves because a header that starts carrying static state
-shows up in one and a header that starts carrying tables shows up in the other.
-newlib's malloc and stdio structures dominate the RAM figure, so the budget is
-set to catch a step change and not to police a few hundred bytes.
+AR-4 bounds the static RAM and the flash of the cross-compiled header probe.
+House's `footprint` gate checks both against the `[[footprint]]` rows of
+`house.toml` (house:AR-38). Flash counts every `LOAD` section. Static RAM counts
+`ALLOC` sections except `LOAD, READONLY` sections with equal VMA and LMA, and
+except `.heap` and `.stack*` reservations. The budget has both halves because a
+header that starts carrying static state shows up in one and a header that
+starts carrying tables shows up in the other. newlib's malloc and stdio
+structures dominate the RAM figure, so the budget is set to catch a step change
+and not to police a few hundred bytes.
 
 ## 4. Architecture and portability requirements (AR)
 
@@ -87,6 +89,7 @@ set to catch a step change and not to police a few hundred bytes.
 | AR-1 | Every utility shall be header-only and shall depend on nothing beyond the C++ standard library and the platform libc — no Pico SDK, no RTOS, no network stack. |
 | AR-2 | The same headers shall compile for the host and for the cross build without conditional compilation at the consumer's call site. |
 | AR-3 | The installed package shall be reachable by `find_package(emb_util)` and shall export every header a consumer needs. |
+| AR-4 | The cross-compiled header probe, which instantiates every module but `testing`, shall take at most 8 KiB of static RAM and at most 32 KiB of flash on each of Cortex-M33 and Cortex-M0+. |
 
 ## 5. Memory and allocation requirements (MR)
 
@@ -98,7 +101,7 @@ set to catch a step change and not to police a few hundred bytes.
 | MR-4 | `growth_bytes()` shall clamp a net shrink to 0 rather than underflowing, and shall report 0 before `arm()` has been called. |
 | MR-5 | The library shall provide an allocation-counting test harness that replaces **every** global allocation and deallocation function — scalar, array, sized, nothrow and over-aligned — so no form is left with the implementation's own allocator. |
 | MR-6 | The harness shall count only while explicitly armed, and shall arm and disarm by scope, so a test framework's own allocations fall outside the measurement. A guard constructed inside a live one shall abort rather than silently disarming the enclosing scope, since a nested guard would otherwise end the outer measurement at its own scope exit and report a count for a window the outer test did not choose. |
-| MR-7 | The replacement being complete, the harness shall remain valid under a sanitizer that intercepts `malloc` and `free`, and shall not be compiled out under one. A partial replacement lets a block from one allocator reach another's deallocation function, which is the defect that otherwise forces the harness to be disabled exactly where it would be most useful. |
+| MR-7 | The replacement being complete, the harness shall remain valid under a sanitiser that intercepts `malloc` and `free`, and shall not be compiled out under one. A partial replacement lets a block from one allocator reach another's deallocation function, which is the defect that otherwise forces the harness to be disabled exactly where it would be most useful. |
 | MR-8 | `HeapWatermark::armed()` shall report whether a baseline has been captured, and `HeapWatermark::measuring()` whether the heap can be read at all, so a consumer can distinguish "nothing grew" from "there is no baseline" and from "there is no reading". Without them a forgotten `arm()`, or a platform whose every reading is 0, reads as a clean run, which is the one wrong answer a growth proxy must not give. |
 | MR-9 | `AllocationGuard::count()` shall remain readable after the guard disarms and until the next guard arms, so a check written after the guarded scope reads the count that scope produced. Most spellings of the assertion sit outside the scope, so a count cleared at scope exit would make the harness unusable in the shape its consumers actually write. |
 
@@ -122,7 +125,7 @@ the target. Summing arenas is not portably available in any case.
 
 | ID | Requirement |
 |---|---|
-| OR-1 | The advertised version constants shall equal the version the build system holds. |
+| OR-1 | Withdrawn. EN-06.2 requires the version constants to agree with the build definition, and [architecture.md](architecture.md#the-version-pin) names the test. |
 
 ## 7. Decoding and encoding requirements (DR)
 
@@ -211,6 +214,7 @@ the declaration is the check.
 | CR-8 | `Published<T, Strategy>::load()` shall return a value-initialised `T` before the first `store()`, so a reader that runs before the writer gets a defined value rather than whatever the storage held. CR-6 is how the reader tells that value from a published one. |
 | CR-9 | `RingBuffer<T, N, SpscCounter>` shall publish each side's progress with a release store and observe the other side's with an acquire load, so the slot contents a producer wrote are visible to a consumer that sees the element, and a slot a consumer read is not reused by a producer that sees it freed. It shall do so without a read-modify-write, so the counter takes no lock and calls no runtime helper on either target: the producer and consumer each advance a count only they write. This is what naming `SpscCounter` buys and the reason BR-5 requires `Counter` to be named. |
 | CR-10 | The slot ring shall hold `SLOT_COUNT = 4` slots, make at most `MAX_READ_ATTEMPTS = 3` read attempts, and accept a read across which fewer than `SLOT_COUNT - 1` stores completed. The three values are public, and a consumer states its own writer contract in terms of them: exhausting a read takes `SLOT_COUNT - 1` stores inside every attempt. Changing any of them changes what that contract has to promise, so they are requirements rather than implementation. |
+| CR-11 | `describe(PublishedReadError)` shall return a short, stable, null-terminated name for each enumerator, and shall return text and never a null pointer for any other value. |
 
 There are two strategies because the choice depends on which side preempts
 which, and neither strategy is best. A seqlock reader spins until the writer
@@ -222,30 +226,30 @@ test. CR-1 exists for that reason.
 
 ## 11. Traceability matrix
 
-Every ID above appears here with the test that establishes it and the criterion
-that test applies. Review checks that code or tests cite each ID defined in this
-document.
+Every ID above that is not withdrawn appears here with the test that establishes
+it and the criterion that test applies. Review checks that code or tests cite
+each ID defined in this document.
 
 The counter-wrap test `tests/publish/published_wrap_test.cpp` (CR-2, CR-3,
 CR-8) runs in the default and AddressSanitizer builds only. It runs on one
 thread, so ThreadSanitizer has nothing to check in it, and under
 ThreadSanitizer it takes minutes.
 
-| ID | Established by | Criterion |
+| Req | Test(s) | Pass criterion |
 |---|---|---|
 | AR-1 | `src/include/emb_util/emb_util.hpp` — the include set; the host build and the cross-compiled header probe | The umbrella pulls in no SDK, RTOS or network header. What fails when one appears is the host build, which has none on its include path, and the cross probe, which links no SDK library. |
-| AR-2 | CI `build`, `lint` and `firmware` jobs; `tests/firmware/header_probe.cpp`, `tests/firmware/testing_probe.cpp` | The same headers compile under the host toolchain and under `arm-none-eabi-gcc` for Cortex-M33 and Cortex-M0+ with no consumer-side conditionals, and the cross probes link with no SDK library: `header_probe.cpp` through the umbrella, and `testing_probe.cpp` the allocation harness's counting header, proving compilation compatibility of the header, guard and count only; host allocation tests establish allocation behavior. |
+| AR-2 | CI `build`, `lint` and `firmware` jobs; `tests/firmware/header_probe.cpp`, `tests/firmware/testing_probe.cpp` | The same headers compile under the host toolchain and under `arm-none-eabi-gcc` for Cortex-M33 and Cortex-M0+ with no consumer-side conditionals, and the cross probes link with no SDK library: `header_probe.cpp` through the umbrella, and `testing_probe.cpp` the allocation harness's counting header, proving compilation compatibility of the header, guard and count only; host allocation tests establish allocation behaviour. |
 | AR-3 | `tests/consumer/` — `consumer_smoke`, built by the `consumer` gate in the host and cross trees and run on the host | A separate CMake project resolves `find_package(emb_util)` and compiles against the installed headers alone, under strict warnings that apply to those headers too, and their version constants equal the version of the package it found. |
+| AR-4 | The `footprint` gate over the `[[footprint]]` rows of `house.toml`, on the image of `tests/firmware/header_probe.cpp` in the Cortex-M33 and Cortex-M0+ trees | Each image is within both budgets. |
 | MR-1 | `tests/heap/heap_watermark_test.cpp` — `ReportsGrowthHeldAfterArming` | A held 64 KiB block reports growth of at least its own size; releasing it drops the reading below that. |
-| MR-2 | `src/heap/include/emb_util/heap/heap_watermark.hpp` — the `EMB_UTIL_HAVE_MALLINFO*` arms; `tests/heap/heap_watermark_test.cpp` skips where `measuring()` is false | On glibc 2.33 or later `heap_watermark_test.cpp` fails to compile unless the header took the `mallinfo2()` arm, and the suite passes there. Newlib's `mallinfo()` arm is compiled and linked by the cross-compiled header probe and not run. The report-0 arm, taken by every C library other than glibc and newlib, is compiled nowhere and is review-only. |
+| MR-2 | `src/heap/include/emb_util/heap/detail/libc_heap.hpp` — the `EMB_UTIL_HAVE_MALLINFO*` arms; `tests/heap/heap_watermark_test.cpp` skips where `measuring()` is false | On glibc 2.33 or later `heap_watermark_test.cpp` fails to compile unless the header took the `mallinfo2()` arm, and the suite passes there. Newlib's `mallinfo()` arm is compiled and linked by the cross-compiled header probe and not run. The report-0 arm, taken by every C library other than glibc and newlib, is compiled nowhere and is review-only. |
 | MR-3 | `tests/heap/heap_watermark_test.cpp` — `ArmingLatchesTheBaseline`, `ReArmingRebaselines` | Growth reads 0 immediately after each `arm()`. |
 | MR-4 | `tests/heap/heap_watermark_test.cpp` — `NetShrinkClampsToZeroRatherThanUnderflowing`, `ReportsNoGrowthBeforeArming` | Growth reads 0 below the baseline and before arming, never a wrapped value. |
 | MR-5 | `tests/testing/allocation_test.cpp` — `TheCounterObservesAnAllocation`, `ArrayAndOverAlignedFormsAreCounted`; ctest `emb_util_testing_every_form_replaced` | A 1 KiB `std::string` moves the count off zero, so a harness whose operators were never linked fails rather than reporting zero for everything; `operator new[]`, called by name, and an `alignas(64)` allocation are each counted; the harness executable defines all twenty replaceable allocation and deallocation functions. The standard's default nothrow and array forms forward to the scalar ones, so a missing form is visible only as a missing symbol. |
 | MR-6 | `tests/testing/allocation_test.cpp` — `CountingIsScopedToTheGuard`, `ConcurrentAllocationsHaveAnExactTotal`; `tests/testing/allocation_guard_test.cpp` — `NestingIsRefused`, `AGuardDisarmsSoALaterGuardMayArm` | An allocation inside a guard is counted, an allocation after the guard closes leaves the tally unchanged, and a second guard starts from zero rather than accumulating — all three where the replaced operators are linked, which is the only translation unit whose count can move. A guard disarms on destruction so a later one may arm, asserted on the armed flag. Two joined worker threads contribute exactly 20,000 allocations under one guard. A guard constructed inside a live one aborts on both the Debug and the Release host legs. |
-| MR-7 | `tests/testing/allocation_test.cpp` — `EveryFormRoundTripsThroughOneAllocator`, run on the CI sanitizer leg | Each of the eight allocation forms, called by name, is counted once, and each of the twelve deallocation forms releases one of them with no `alloc-dealloc-mismatch` reported; the suite is not compiled out under the sanitizer. |
-| MR-8 | `tests/heap/heap_watermark_test.cpp` — `ReportsNoGrowthBeforeArming`, `ArmingLatchesTheBaseline`, `MeasuringAgreesWithTheReading`; the `emb_util_heap_fresh_measuring` test | `armed()` is false before `arm()` and true after, and `growth_bytes()` reports 0 while it is false; with a live block held, `measuring()` true comes with a nonzero reading, on the host leg, and false with a zero one, on the sanitizer leg; and a program arming over a heap it first confirms is empty is still told it is measuring. |
+| MR-7 | `tests/testing/allocation_test.cpp` — `EveryFormRoundTripsThroughOneAllocator`, run on the CI sanitiser leg | Each of the eight allocation forms, called by name, is counted once, and each of the twelve deallocation forms releases one of them with no `alloc-dealloc-mismatch` reported; the suite is not compiled out under the sanitiser. |
+| MR-8 | `tests/heap/heap_watermark_test.cpp` — `ReportsNoGrowthBeforeArming`, `ArmingLatchesTheBaseline`, `MeasuringAgreesWithTheReading`; the `emb_util_heap_fresh_measuring` test | `armed()` is false before `arm()` and true after, and `growth_bytes()` reports 0 while it is false; with a live block held, `measuring()` true comes with a nonzero reading, on the host leg, and false with a zero one, on the sanitiser leg; and a program arming over a heap it first confirms is empty is still told it is measuring. |
 | MR-9 | `tests/testing/allocation_test.cpp` — `TheCountOutlivesTheGuard` | An allocation made inside a guard is still counted after the guard's scope closes. Read in the translation unit that replaces the allocation functions, where a destructor that cleared the count would make the read zero and fail. |
-| OR-1 | `tests/core/emb_util_test.cpp` — `VersionMatchesTheBuildSystem` | The header constants equal `PROJECT_VERSION_*` fed in by CMake. |
 | DR-1 | `tests/bytes/byte_order_test.cpp` — `RoundTripsEveryWidthInBothOrders`, `TheTwoOrdersAreMirrorImages`, `DecodesTwosComplementNegatives`, `MatchesKnownWireVectors` | Each width round-trips in both orders; the two orders decode the same bytes to mirrored values; a two's-complement field decodes negative; a known big-endian NTP field and a known little-endian SHTP header decode to their documented values. |
 | DR-2 | `tests/bytes/byte_order_test.cpp` — `AnOverrunningOffsetIsIllFormed`, `CompileTimeOffsetWritesTheNamedField` | A field ending at the buffer's end is well-formed; one running past it, one wider than the buffer, and a dynamic extent are each rejected by the constraint rather than at run time. |
 | DR-3 | `tests/bytes/byte_order_test.cpp` — `RuntimeOffsetReadsTheNamedField` | A non-zero runtime offset reads and writes the field at that offset, in both the big- and the little-endian family, and leaves the bytes either side untouched. That no bounds check is made is review-only. |
@@ -288,3 +292,4 @@ ThreadSanitizer it takes minutes.
 | CR-8 | `tests/publish/published_test.cpp` — `ReportsNothingPublishedBeforeTheFirstStore`, `ReturnsTheValueInitialisedTBeforeTheFirstStore`; `tests/publish/published_wrap_test.cpp` — `ReturnsThePublishedValueAfterTheCounterWraps` | A load before any store returns `T{}` from both strategies, for a `T` with a default member initialiser, where `T{}` and the all-bits-zero value the storage starts as differ; a load after the counter wraps to zero does not. |
 | CR-9 | `tests/containers/ring_buffer_test.cpp` — `SpscRingCarriesEveryValueInOrder`; `tests/firmware/header_probe.cpp`, which instantiates `SpscCounter` and links freestanding in the Cortex-M33 and Cortex-M0+ trees | Every value pushed by a producer thread is observed in order by a consumer thread; the counter links in both cross trees with no atomic runtime, so a read-modify-write reintroduced on ARMv6-M fails the Cortex-M0+ link. The ordering itself is review-only: a host test cannot distinguish acquire/release from relaxed on x86, and no test runs the handoff between an interrupt and mainline code on a target (FW-2). |
 | CR-10 | `tests/publish/published_test.cpp` — `SlotReadValidatesOnlyBelowALap` | `SLOT_COUNT` is 4 and `MAX_READ_ATTEMPTS` is 3, asserted against the header; with `SLOT_COUNT` slots a read across zero, one or two completed stores validates and one across three or more does not, including across the counter's wrap. |
+| CR-11 | `tests/publish/published_test.cpp` — `EveryReadErrorHasAName` | Each enumerator yields its own name in a constant expression, and a value outside the enumeration yields `unknown`. |

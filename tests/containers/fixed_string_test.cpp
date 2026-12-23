@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// FixedString<N> (BR-1, BR-2, BR-13). The boundary cases are the test: a string
-// of exactly CAPACITY must fit, and an append that does not fit must leave the
-// contents unchanged.
+// FixedString<N> (BR-1, BR-2, BR-6, BR-13, BR-16). The boundary cases are the
+// test: a string of exactly CAPACITY must fit, and an append that does not fit
+// must leave the contents unchanged.
 #include "emb_util/containers/fixed_string.hpp"
 
 #include <string>
@@ -131,7 +131,8 @@ TEST(FixedStringTest, ViewAliasesTheStorage) {
     EXPECT_EQ(before, "xyz");
 }
 
-// nothrow mutators let a nested FixedString value satisfy FlatMap's trait.
+// nothrow mutators let a nested FixedString value satisfy FlatMap's trait
+// (BR-16).
 TEST(FixedStringTest, TheMutatorsDoNotThrow) {
     static_assert(noexcept(FixedString<8>::truncated("abc")));
     static_assert(noexcept(std::declval<FixedString<8>&>().assign("abc")));

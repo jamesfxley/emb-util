@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// The same headers compile and link freestanding without consumer conditionals
-// (AR-2). Linking catches hosted facilities that inclusion alone cannot.
-// Nothing runs it.
+// The same headers compile and link freestanding, with no SDK, RTOS or network
+// stack (AR-1) and no consumer conditionals (AR-2). Linking catches hosted
+// facilities that inclusion alone cannot. Nothing runs it.
 #include <array>
 #include <cstdint>
 #include <span>
@@ -24,8 +24,8 @@ int main() {
     emb_util::HeapWatermark watermark;
     watermark.arm();
 
-    // Instantiation exercises each module for the footprint gate. Inclusion
-    // alone does not.
+    // Instantiation exercises each module for the footprint gate (AR-4).
+    // Inclusion alone does not.
     std::array<std::uint8_t, 8> buffer{};
     emb_util::write_be_at<0, std::uint32_t>(std::span<std::uint8_t, 8>{buffer},
                                             0xDEADBEEF);

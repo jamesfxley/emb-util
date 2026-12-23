@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+/// \file flat_map.hpp
+/// Fixed-capacity lookup by a caller-supplied key (BR-3, BR-4, BR-6).
+/// Entries never move. Unrelated erases leave held pointers valid (BR-4).
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <type_traits>
 #include <utility>
-
-/// \file flat_map.hpp
-/// Fixed-capacity lookup by a caller-supplied key (BR-3, BR-4, BR-6).
-/// Entries never move. Unrelated erases leave held pointers valid (BR-4).
 
 namespace emb_util {
 

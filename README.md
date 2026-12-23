@@ -7,8 +7,9 @@ Cortex-M33 microcontrollers such as the Raspberry Pi Pico's RP2040 and RP2350,
 free of any Pico SDK, RTOS or network-stack dependency. The same headers compile
 for a host test build and for a cross-compiled firmware image.
 
-The library is the shared base layer of the repositories that use it. A utility belongs here when two or
-more repositories have each written their own version of it.
+The library is the shared base layer of the repositories that use it. A utility
+belongs here when two or more repositories have each written their own version of
+it. Public symbols use `namespace emb_util` and the `emb_util/` header prefix.
 
 | Module | Target | What it holds |
 |---|---|---|
@@ -27,17 +28,17 @@ Via FetchContent:
 include(FetchContent)
 FetchContent_Declare(emb_util
     GIT_REPOSITORY https://github.com/jamesfxley/emb-util.git
-    GIT_TAG v0.2.0)
+    GIT_TAG v0.2.0)  # pin the release you build against
 FetchContent_MakeAvailable(emb_util)
 
-target_link_libraries(my_target PRIVATE emb_util::core)
+target_link_libraries(app PRIVATE emb_util::core)
 ```
 
 Or against an installed package:
 
 ```cmake
 find_package(emb_util REQUIRED)
-target_link_libraries(my_target PRIVATE emb_util::core)
+target_link_libraries(app PRIVATE emb_util::core)
 ```
 
 Then:

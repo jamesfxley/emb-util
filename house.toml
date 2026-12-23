@@ -21,7 +21,7 @@ profile = "house.cross:cortex_m33"
 name = "cross-m0plus"
 profile = "house.cross:cortex_m0plus"
 
-# The budgets of the header probe on each core (CXX-11.6).
+# The budgets of the header probe on each core (AR-4).
 [[footprint]]
 name = "header probe, Cortex-M33"
 tree = "cross-m33"

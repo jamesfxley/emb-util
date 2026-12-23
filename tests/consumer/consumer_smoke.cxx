@@ -87,7 +87,7 @@ int main() {
         return 1;
     }
 
-    // The publish module arrives through the umbrella too (CR-1..CR-10).
+    // The publish module arrives through the umbrella too (CR-1..CR-11).
     emb_util::Published<
         std::uint64_t,
         emb_util::PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE>

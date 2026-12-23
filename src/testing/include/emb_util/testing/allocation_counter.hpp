@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+/// \file allocation_counter.hpp
+/// Allocation counts under a scoped guard (MR-5, MR-6, MR-9).
+/// The operator definitions in allocation_operators.ipp belong in one
+/// translation unit per executable. Do not add that file to the umbrella or
+/// either cross probe.
+
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -8,23 +14,17 @@
 #include <cstdlib>
 #include <new>
 
-/// \file allocation_counter.hpp
-/// Allocation counts under a scoped guard (MR-5, MR-6, MR-9).
-/// The operator definitions in allocation_operators.ipp belong in one
-/// translation unit per executable. Do not add that file to the umbrella or
-/// either cross probe.
-
 namespace emb_util::testing {
 
 /// The count of allocations since the active guard armed.
 /// Callers synchronise worker lifetimes. Relaxed atomics count events only.
-inline std::atomic<std::size_t>& allocation_count() noexcept {
+[[nodiscard]] inline std::atomic<std::size_t>& allocation_count() noexcept {
     static std::atomic<std::size_t> count{0};
     return count;
 }
 
 /// The live flag that enables counting.
-inline std::atomic<bool>& counting_armed() noexcept {
+[[nodiscard]] inline std::atomic<bool>& counting_armed() noexcept {
     static std::atomic<bool> armed{false};
     return armed;
 }
@@ -32,7 +32,7 @@ inline std::atomic<bool>& counting_armed() noexcept {
 // A zero-byte request gets one byte so each live allocation has a distinct
 // address.
 /// Allocates size bytes, or returns nullptr.
-inline void* counted_allocate(std::size_t size) {
+[[nodiscard]] inline void* counted_allocate(std::size_t size) {
     if (counting_armed().load(std::memory_order_relaxed)) {
         allocation_count().fetch_add(1, std::memory_order_relaxed);
     }
@@ -44,8 +44,8 @@ inline void* counted_allocate(std::size_t size) {
 }
 
 /// Allocates size bytes at alignment, or returns nullptr.
-inline void* counted_allocate_aligned(std::size_t size,
-                                      std::align_val_t alignment) {
+[[nodiscard]] inline void* counted_allocate_aligned(
+    std::size_t size, std::align_val_t alignment) {
     if (counting_armed().load(std::memory_order_relaxed)) {
         allocation_count().fetch_add(1, std::memory_order_relaxed);
     }

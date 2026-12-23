@@ -62,7 +62,8 @@ single-threaded test. Decide which side can preempt which:
   survives that. `load()` returns a `Result`. A read that could not be validated
   is returned as `PublishedReadError::EXHAUSTED`, so a torn value never reaches
   you as a success. Under the contract this does not happen, so the error is a
-  writer bug to report and not an event to retry:
+  writer bug to report and not an event to retry. `describe()` gives the error a
+  name for a log line:
 
   <!-- example: slot_ring_read -->
   ```cpp
@@ -261,7 +262,7 @@ clang-tidy then fails on a file that compiled cleanly.
 ## Version constants
 
 The advertised version equals the version that the build system holds, and this
-repository's own suite checks that (OR-1). A consumer checks the constants
+repository's own suite checks that (EN-06.2). A consumer checks the constants
 against the major version, and below 1.0 the minor version, that it was written
 for. An incompatible build then fails at compile time and not at the first
 changed interface:

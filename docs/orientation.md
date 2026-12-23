@@ -2,15 +2,15 @@
 
 Header-only C++20 utilities shared between firmware repositories, free of any
 Pico SDK, RTOS or network-stack dependency. The same headers serve host tests
-and cross-compiled firmware images. Consumers include pico-logging, pico-http
-and pico-bno085, which take it as a dependency. A standalone House
-repository: House is the `infra/` submodule.
+and cross-compiled firmware images. sh2, emb-http, posix-http, pico-logging,
+pico-time, pico-http and pico-bno085 depend on it. It uses House directly, as
+the `infra/` submodule.
 
 Orientation for anyone working in this repository: how to build and gate it,
 how it is laid out, and the repository's invariants and traps.
 
-Engineering standards, cited by rule ID (`EN-`/`CXX-`):
-<https://github.com/jamesfxley/engineering-standard>
+The [pinned standard](../infra/standard/README.md) holds the engineering rules,
+cited by ID (`EN-`/`CXX-`).
 
 ## Commands
 
@@ -37,8 +37,8 @@ or `python3 dev.py build --configure-only` first. CI runs one lint job per tree,
 each preparing with `build --configure-only`.
 
 `python3 dev.py check --list` prints every gate with its group and whether it
-applies. The footprint budgets are declared only in the `[[footprint]]` rows of
-`house.toml`.
+applies. AR-4 sets the footprint budgets, and the `[[footprint]]` rows of
+`house.toml` hold the values that the gate reads.
 
 The two cross trees, `cross-m33` and `cross-m0plus`, build the headers with
 `arm-none-eabi-gcc` for Cortex-M33 and Cortex-M0+ and need no SDK. They are
@@ -151,8 +151,8 @@ reason.
   compiled out (MR-7). Do not add an ASan guard.
 - The version definitions live on the host test target alone, because
   `EMB_UTIL_CMAKE_VERSION_*` on `emb_util::core` would propagate build-time
-  values into every installed consumer (OR-1). `tests/consumer/` checks the
-  installed constants against the version of the package it finds (AR-3).
+  values into every installed consumer. `tests/consumer/` checks the installed
+  constants against the version of the package it finds (AR-3).
 - `<cstdlib>` must come before `<malloc.h>`, in an include block above the one
   that holds `<malloc.h>`. See [architecture.md](architecture.md#include-order).
 - `measuring()` is decided by the build and never by a reading (MR-8).
