@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+/// \file allocation_operators.ipp
+/// Replacements for all twenty global allocation and deallocation functions
+/// (MR-5), so that a sanitiser sees one allocator (MR-7). Include in exactly
+/// one translation unit per executable. Duplicates fail to link. The executable
+/// that includes this file should be the one whose allocations are measured.
+
 #include <cstddef>
 #include <new>
 
 #include "emb_util/testing/allocation_counter.hpp"
-
-/// \file allocation_operators.ipp
-/// Replacements for all twenty global allocation and deallocation functions
-/// (MR-5). Include in exactly one translation unit per executable. Duplicates
-/// fail to link. The executable that includes this file should be the one whose
-/// allocations are measured.
 
 // These are the standard's replaceable allocation functions. They need external
 // linkage and these exact signatures.

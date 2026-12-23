@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Concurrent publication tests detect spliced values (CR-1..CR-10).
+// Concurrent publication tests detect spliced values (CR-1..CR-11).
 // Complementary halves expose splices that plain counters can hide.
 #include "emb_util/publish/published.hpp"
 
@@ -11,12 +11,14 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <thread>
 #include <type_traits>
 #include <vector>
 
 #include <gtest/gtest.h>
 
+#include "emb_util/publish/detail/published_words.hpp"
 #include "emb_util/result/result.hpp"
 
 using emb_util::Published;
@@ -28,11 +30,11 @@ constexpr auto SEQLOCK = PublishStrategy::SEQLOCK_WRITER_NOT_PREEMPTIBLE;
 constexpr auto SLOT_RING = PublishStrategy::SLOT_RING_READER_MAY_PREEMPT;
 
 // The high half is the complement of the low half, so any splice is visible.
-constexpr std::uint64_t checked(std::uint32_t n) {
+[[nodiscard]] constexpr std::uint64_t checked(std::uint32_t n) {
     return (static_cast<std::uint64_t>(~n) << 32U) | n;
 }
 
-constexpr bool is_intact(std::uint64_t value) {
+[[nodiscard]] constexpr bool is_intact(std::uint64_t value) {
     const auto low = static_cast<std::uint32_t>(value);
     const auto high = static_cast<std::uint32_t>(value >> 32U);
     return high == ~low;
@@ -40,9 +42,18 @@ constexpr bool is_intact(std::uint64_t value) {
 
 // A single-threaded read always validates. Exhaustion here is a defect.
 template <typename T>
-T validated(const emb_util::Result<T, emb_util::PublishedReadError>& read) {
+[[nodiscard]] T validated(
+    const emb_util::Result<T, emb_util::PublishedReadError>& read) {
     EXPECT_TRUE(read.ok()) << "the slot-ring read was not validated";
     return read.value_or(T{});
+}
+
+// A writer waits here after its first store. Otherwise it can finish before the
+// reader is scheduled, and the test reads nothing.
+void wait_for_first_read(const std::atomic<bool>& first_read) {
+    while (!first_read.load(std::memory_order_acquire)) {
+        std::this_thread::yield();
+    }
 }
 
 // Both strategies instantiate. emb_util_refuses_published_without_strategy
@@ -152,11 +163,15 @@ TEST(PublishedTest, CarriesATypeThatIsNotAWholeNumberOfWords) {
 TEST(PublishedTest, SeqlockReaderNeverObservesATornValue) {
     constexpr std::uint32_t ROUNDS = 200000;
     Published<std::uint64_t, SEQLOCK> published;
+    std::atomic<bool> first_read{false};
     std::atomic<bool> done{false};
 
-    std::thread writer([&published, &done] {
+    std::thread writer([&published, &first_read, &done] {
         for (std::uint32_t round = 1; round <= ROUNDS; ++round) {
             published.store(checked(round));
+            if (round == 1) {
+                wait_for_first_read(first_read);
+            }
         }
         done.store(true, std::memory_order_release);
     });
@@ -170,6 +185,9 @@ TEST(PublishedTest, SeqlockReaderNeverObservesATornValue) {
             continue;
         }
         const std::uint64_t value = published.load();
+        if (reads == 0) {
+            first_read.store(true, std::memory_order_release);
+        }
         if (!is_intact(value)) {
             torn = value;
             break;
@@ -194,7 +212,7 @@ struct Wide {
     std::array<std::uint32_t, 64> words{};
 };
 
-bool is_whole(const Wide& value) {
+[[nodiscard]] bool is_whole(const Wide& value) {
     return std::ranges::all_of(value.words, [&value](std::uint32_t word) {
         return word == value.words[0];
     });
@@ -235,13 +253,17 @@ TEST(PublishedTest, SeqlockReadRacingTheFirstStoreIsNeverZeroedWords) {
 TEST(PublishedTest, SlotRingReaderNeverSpinsAndNeverValidatesATornValue) {
     constexpr std::uint32_t ROUNDS = 400000;
     Published<Wide, SLOT_RING> published;
+    std::atomic<bool> first_read{false};
     std::atomic<bool> done{false};
 
-    std::thread writer([&published, &done] {
+    std::thread writer([&published, &first_read, &done] {
         Wide value;
         for (std::uint32_t round = 1; round <= ROUNDS; ++round) {
             value.words.fill(round);
             published.store(value);
+            if (round == 1) {
+                wait_for_first_read(first_read);
+            }
         }
         done.store(true, std::memory_order_release);
     });
@@ -251,6 +273,9 @@ TEST(PublishedTest, SlotRingReaderNeverSpinsAndNeverValidatesATornValue) {
     std::uint64_t torn = 0;
     while (!done.load(std::memory_order_acquire)) {
         const auto read = published.load();
+        if (reads == 0) {
+            first_read.store(true, std::memory_order_release);
+        }
         ++reads;
         if (!read.ok()) {
             ++exhausted;
@@ -294,11 +319,15 @@ TEST(PublishedTest, SlotReadValidatesOnlyBelowALap) {
 TEST(PublishedTest, SlotRingReaderNeverTearsWithinTheWriterContract) {
     constexpr std::uint32_t ROUNDS = 2000;
     Published<std::uint64_t, SLOT_RING> published;
+    std::atomic<bool> first_read{false};
     std::atomic<bool> done{false};
 
-    std::thread writer([&published, &done] {
+    std::thread writer([&published, &first_read, &done] {
         for (std::uint32_t round = 1; round <= ROUNDS; ++round) {
             published.store(checked(round));
+            if (round == 1) {
+                wait_for_first_read(first_read);
+            }
             std::this_thread::sleep_for(std::chrono::microseconds(50));
         }
         done.store(true, std::memory_order_release);
@@ -311,6 +340,9 @@ TEST(PublishedTest, SlotRingReaderNeverTearsWithinTheWriterContract) {
             continue;
         }
         const auto read = published.load();
+        if (reads == 0) {
+            first_read.store(true, std::memory_order_release);
+        }
         // A host read descheduled across three stores can exhaust, so this
         // case skips errors. SlotReadValidatesOnlyBelowALap checks success
         // within bounds deterministically.
@@ -329,6 +361,20 @@ TEST(PublishedTest, SlotRingReaderNeverTearsWithinTheWriterContract) {
     EXPECT_FALSE(torn.has_value()) << "torn read: " << torn.value_or(0);
     EXPECT_GT(reads, 0U);
     EXPECT_EQ(validated(published.load()), checked(ROUNDS));
+}
+
+// Each error has its own name, and a value outside the enumeration still yields
+// text and not a null pointer (CR-11).
+TEST(PublishedTest, EveryReadErrorHasAName) {
+    using emb_util::describe;
+    using emb_util::PublishedReadError;
+    static_assert(std::string_view{describe(PublishedReadError::NONE)} ==
+                  "none");
+    static_assert(std::string_view{describe(PublishedReadError::EXHAUSTED)} ==
+                  "read attempts exhausted");
+    static_assert(std::string_view{describe(
+                      static_cast<PublishedReadError>(0xFF))} == "unknown");
+    SUCCEED();
 }
 
 // A 64-bit payload uses only 32-bit atomics (CR-5).

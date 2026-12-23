@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-# The freestanding probe checks linking and supplies the footprint image (AR-2).
+# The freestanding probe checks linking (AR-2) and supplies the footprint image
+# (AR-4).
 house_cxx_add_cross_probe(emb_util_header_probe PACKAGE emb_util
     SOURCE header_probe.cpp
     LIBRARIES emb_util::core

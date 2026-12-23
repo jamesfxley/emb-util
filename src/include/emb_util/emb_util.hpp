@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-// The umbrella re-exports every module but testing.
+/// \file emb_util.hpp
+/// Header-only shared utilities for host tests and firmware (AR-1, AR-2).
+/// It leaves out the allocation harness, whose headers belong in test programs.
+
 // IWYU pragma: begin_exports
 #include "emb_util/bytes/as_bytes.hpp"
 #include "emb_util/bytes/byte_order.hpp"
@@ -15,9 +18,6 @@
 #include "emb_util/result/result.hpp"
 
 // IWYU pragma: end_exports
-
-/// \file emb_util.hpp
-/// Header-only shared utilities for host tests and firmware (AR-1, AR-2).
 
 namespace emb_util {
 

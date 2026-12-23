@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <cassert>
-#include <type_traits>
-#include <utility>
-
 /// \file result.hpp
 /// Fallible returns using the caller's error type (FR-1..FR-4, FR-6..FR-9,
 /// FR-11). The zero enumerator must mean success. Flat codes keep the type
 /// cheap and trivially copyable whenever its value is (FR-8).
+
+#include <cassert>
+#include <type_traits>
+#include <utility>
 
 namespace emb_util {
 
@@ -48,7 +48,7 @@ class [[nodiscard]] Result {
     [[nodiscard]] constexpr bool ok() const { return error_ == E{}; }
 
     /// \return ok().
-    constexpr explicit operator bool() const { return ok(); }
+    [[nodiscard]] constexpr explicit operator bool() const { return ok(); }
 
     /// \return the error, or `E{}` on success.
     [[nodiscard]] constexpr E error() const { return error_; }
@@ -62,7 +62,7 @@ class [[nodiscard]] Result {
     }
 
     /// \return the held value, mutable, with the same precondition.
-    constexpr T& value() {
+    [[nodiscard]] constexpr T& value() {
         assert(ok());
         return value_;
     }
@@ -97,7 +97,7 @@ class [[nodiscard]] Result<void, E> {
     [[nodiscard]] constexpr bool ok() const { return error_ == E{}; }
 
     /// \return ok().
-    constexpr explicit operator bool() const { return ok(); }
+    [[nodiscard]] constexpr explicit operator bool() const { return ok(); }
 
     /// \return the error, or `E{}` on success.
     [[nodiscard]] constexpr E error() const { return error_; }

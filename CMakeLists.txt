@@ -26,6 +26,7 @@ house_cxx_declare_tests_option(EMB_UTIL)
 # cross builds. It defaults on only for a top-level cross build.
 house_cxx_declare_probe_option(EMB_UTIL)
 
+# The package carries every header a consumer needs (AR-3).
 # Installation defaults on only when this is the top-level project. A parent
 # owns subproject exports and can enable this option before adding the project.
 house_cxx_declare_install_option(EMB_UTIL)

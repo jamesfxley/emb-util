@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+/// \file fixed_string.hpp
+/// An inline string with reported capacity failures (BR-1, BR-2, BR-6).
+/// Assignment and append results cannot be silently discarded (BR-7).
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <string_view>
-
-/// \file fixed_string.hpp
-/// An inline string with reported capacity failures (BR-1, BR-2, BR-6).
-/// Assignment and append results cannot be silently discarded (BR-7).
 
 namespace emb_util {
 
@@ -28,8 +28,7 @@ class FixedString {
     /// Use assign() where the caller must handle the loss.
     [[nodiscard]] static FixedString truncated(std::string_view text) noexcept {
         FixedString result;
-        // The only deliberate discard in the library. The function name states
-        // that the loss is accepted.
+        // The function name states that the loss is accepted.
         static_cast<void>(result.assign(text));
         return result;
     }

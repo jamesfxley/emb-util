@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+/// \file ring_buffer.hpp
+/// Fixed-capacity FIFO with explicit synchronisation (BR-5, BR-6).
+
 #include <array>
 #include <atomic>
 #include <concepts>
@@ -9,9 +12,6 @@
 #include <utility>
 
 #include "emb_util/containers/ring_index.hpp"
-
-/// \file ring_buffer.hpp
-/// Fixed-capacity FIFO with explicit synchronisation (BR-5, BR-6).
 
 namespace emb_util {
 

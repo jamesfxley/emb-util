@@ -16,13 +16,15 @@ C++20 requirement, and nothing else crosses the link.
 | `emb_util/bytes/byte_order.hpp` | `emb_util::bytes` | `read_be`/`read_le`/`write_be`/`write_le` and their compile-time-offset counterparts |
 | `emb_util/bytes/as_bytes.hpp` | `emb_util::bytes` | `as_bytes` |
 | `emb_util/heap/heap_watermark.hpp` | `emb_util::heap` | `HeapWatermark` |
+| `emb_util/heap/detail/libc_heap.hpp` | `emb_util::heap` | Not public. The choice between `mallinfo2()` and `mallinfo()`, and the reading |
 | `emb_util/result/result.hpp` | `emb_util::result` | `Result<T, E>` and `Result<void, E>` |
 | `emb_util/result/callback.hpp` | `emb_util::result` | `Callback<Ret(Args...)>` |
 | `emb_util/containers/fixed_string.hpp` | `emb_util::containers` | `FixedString<N>` |
 | `emb_util/containers/flat_map.hpp` | `emb_util::containers` | `FlatMap<K, V, N>` |
 | `emb_util/containers/ring_buffer.hpp` | `emb_util::containers` | `RingBuffer<T, N, Counter>` and its two counter policies |
 | `emb_util/containers/ring_index.hpp` | `emb_util::containers` | `ring_index<Capacity>`, `ring_run<Capacity>`, `RingPosition`, `RingCount` |
-| `emb_util/publish/published.hpp` | `emb_util::publish` | `Published<T, Strategy>`, both strategies |
+| `emb_util/publish/published.hpp` | `emb_util::publish` | `Published<T, Strategy>`, both strategies, and `PublishedReadError` with `describe` |
+| `emb_util/publish/detail/published_words.hpp` | `emb_util::publish` | Not public. The atomic words of a published value and the slot-ring validation predicate |
 | `emb_util/testing/allocation_counter.hpp` | `emb_util::testing` | `AllocationGuard` and the counting bodies |
 | `emb_util/testing/allocation_operators.ipp` | `emb_util::testing` | The twenty replaced allocation functions. The extension `.ipp` marks it as a translation unit and not a header |
 
@@ -308,8 +310,8 @@ through what the C library already reports, for the reason given in the
 
 glibc 2.33 added `mallinfo2()`, whose fields are `size_t`, and deprecated
 `mallinfo()`, whose fields are `int`. newlib is the firmware libc and has only
-the older spelling. The header keeps both, selects between them by the glibc
-version, and uses the deprecated one only where `mallinfo2` is absent.
+the older spelling. `detail/libc_heap.hpp` keeps both, selects between them by
+the glibc version, and uses the deprecated one only where `mallinfo2` is absent.
 
 A C library can ship `<malloc.h>` without either function, and the
 preprocessor can test for a header but not for a function. The header
@@ -331,9 +333,10 @@ with `_NOTHROW` in `<stdlib.h>` and without it in `<malloc.h>`. Clang models
 that attribute as an exception specification and rejects whichever declaration
 adds one to an existing declaration.
 
-The `<cstdlib>` include therefore sits in the first block, under a comment that
-says why, and not beside `<malloc.h>`, where it would belong by subject. Beside
-`<malloc.h>`, the include sort would rank the C header above it and silently
+The `<cstdlib>` include therefore sits in the first block of
+`detail/libc_heap.hpp`, under a comment that says why, and not beside
+`<malloc.h>`, where it would belong by subject. Beside `<malloc.h>`, the include
+sort would rank the C header above it and silently
 restore the bad order.
 
 ## The version pin
@@ -341,8 +344,9 @@ restore the bad order.
 `VERSION_MAJOR`, `VERSION_MINOR` and `VERSION_PATCH` in the umbrella header and
 `project(emb_util VERSION ...)` record one fact twice. The test target receives
 the CMake values as compile definitions and compares the constants of the header
-against those. A literal copied from the header would compare the header with
-itself.
+against those (`VersionMatchesTheBuildSystem` in
+`tests/core/emb_util_test.cpp`, EN-06.2). A literal copied from the header would
+compare the header with itself.
 
 An `INTERFACE` library has no translation unit, so there is no firmware-side
 `static_assert` to match. Putting the definitions on the `INTERFACE` target

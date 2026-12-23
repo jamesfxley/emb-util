@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Fixed-capacity map tests (BR-3, BR-4, BR-6, BR-14, BR-15).
+// Fixed-capacity map tests (BR-3, BR-4, BR-6, BR-14..BR-16).
 // Entries stay in place after unrelated erases (BR-4). Entry order is
 // unspecified, so assertions check the set of remaining keys, never the order.
 #include "emb_util/containers/flat_map.hpp"
@@ -19,7 +19,7 @@ namespace {
 
 using Table = FlatMap<std::uint8_t, int, 4>;
 
-std::set<std::uint8_t> keys_of(const Table& table) {
+[[nodiscard]] std::set<std::uint8_t> keys_of(const Table& table) {
     std::set<std::uint8_t> found;
     table.for_each([&found](std::uint8_t key, int) {
         found.insert(key);

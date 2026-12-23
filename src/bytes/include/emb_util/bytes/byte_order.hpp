@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <span>
-#include <type_traits>
-
 /// \file byte_order.hpp
 /// Big- and little-endian integer access over byte spans (DR-1..DR-4).
 /// Static offsets are bounds-checked (DR-2). Runtime offsets are not (DR-3).
 /// Every accessor is constexpr (DR-4).
 /// Shifts use unsigned values and amounts. uint8_t promotes to signed int,
 /// and literal shift amounts are signed. Neither is visible at the call site.
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <type_traits>
 
 namespace emb_util {
 

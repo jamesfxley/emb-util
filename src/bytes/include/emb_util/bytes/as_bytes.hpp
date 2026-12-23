@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+/// \file as_bytes.hpp
+/// View text as transport bytes without copying (DR-5).
+
 #include <cstdint>
 #include <span>
 #include <string_view>
 #include <type_traits>
-
-/// \file as_bytes.hpp
-/// View text as transport bytes without copying (DR-5).
 
 namespace emb_util {
 

@@ -1,8 +1,8 @@
 # emb-util
 
-This repository is a header-only C++20 utility library shared between firmware repositories. Its
-`house.toml` selects the pinned platform and package modes. Read README.md,
-CONTRIBUTING.md and docs/README.md before work.
+This repository is a header-only C++20 utility library shared between firmware
+repositories. Its `house.toml` selects the pinned platform and package modes.
+Read README.md, CONTRIBUTING.md and docs/README.md before work.
 
 Done means `python3 dev.py check` passes against the final state and the final
 diff is reviewed. Use `py -3 dev.py check` on Windows where installed.

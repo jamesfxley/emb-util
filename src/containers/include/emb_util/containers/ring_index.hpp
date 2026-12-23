@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <cassert>
-#include <cstddef>
-
 /// \file ring_index.hpp
 /// Public ring arithmetic with distinct position and count types (BR-8).
 /// ring_run() bounds a contiguous run (BR-9). Preconditions are asserted,
 /// with violations undefined under NDEBUG (BR-10).
+
+#include <cassert>
+#include <cstddef>
 
 namespace emb_util {
 
