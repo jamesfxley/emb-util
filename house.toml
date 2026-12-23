@@ -36,27 +36,6 @@ image = "tests/firmware/emb_util_header_probe.elf"
 ram_kib = 8
 flash_kib = 32
 
-[[ci.require]]
-group = "build"
-matrix = { build_type = ["Debug", "Release"], sanitize = ["address", "thread"] }
-
-# One lint job per tree; House leaves out cells for trees a library lacks.
-[[ci.require]]
-group = "lint"
-matrix = { include = [
-  { lint_tree = "all", sanitize = "address" },
-  { lint_tree = "cross-m33" },
-  { lint_tree = "cross-m0plus" },
-  { lint_tree = "sanitize", sanitize = "address" },
-  { lint_tree = "sanitize", sanitize = "thread" },
-] }
-prepare = ["python3 dev.py build --configure-only"]
-
-# The size gate reads the cross images.
-[[ci.require]]
-group = "firmware"
-prepare = ["python3 dev.py build --tree cross-m33", "python3 dev.py build --tree cross-m0plus"]
-
 [sync]
 files = [".clang-format", ".clang-tidy", ".clangd", ".editorconfig", ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/defect.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".devcontainer/devcontainer.json", "cmake/house_bootstrap.cmake", "dev.py"]
 

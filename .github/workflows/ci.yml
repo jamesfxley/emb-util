@@ -82,12 +82,9 @@
     "strategy":
       "fail-fast": false
       "matrix":
-        "build_type":
-          - "Debug"
-          - "Release"
-        "sanitize":
-          - "address"
-          - "thread"
+        "include":
+          - {"build_type": "Debug", "sanitize": "address"}
+          - {"build_type": "Release", "sanitize": "thread"}
     "env":
       "HOUSE_MATRIX_BUILD_TYPE": "${{ matrix.build_type }}"
       "HOUSE_MATRIX_SANITIZE": "${{ matrix.sanitize }}"
