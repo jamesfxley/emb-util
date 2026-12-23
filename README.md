@@ -78,8 +78,7 @@ module to a directory, and states what belongs in this library.
 The development container holds every native tool that the gates need,
 including `arm-none-eabi-gcc`. `.devcontainer/devcontainer.json` builds it from
 `.devcontainer/Dockerfile`, so open the repository in its dev container to use
-it, and run `python3 dev.py toolchain install --profile tests` once to prepare
-the Python tools. The `infra/` git submodule
+it. The `infra/` git submodule
 ([House](https://github.com/jamesfxley/house)) carries the gates, the CMake
 helpers and the pinned guides. Clone with
 `git clone --recurse-submodules`, or run `git submodule update --init --recursive`
@@ -146,8 +145,8 @@ This section is a disclosure and gives no warranty. The terms in
 ## Development configuration
 
 `house.toml` selects the pinned House platform in `infra/`, the package modes,
-the two cross trees, the footprint gate, the CI jobs and the list of synced
-files. `AGENTS.md` routes to the guides in `infra/`.
+the two cross trees, the footprint budgets and the list of synced files.
+`AGENTS.md` routes to the guides in `infra/`.
 
 `python3 dev.py sync` writes the root tool files, the CI workflow,
 `.devcontainer/devcontainer.json` and `cmake/house_bootstrap.cmake`, which
@@ -158,5 +157,4 @@ Engine 29.8.2's default seccomp profile plus one rule that allows
 flag, and Docker's default profile refuses it, so the development container
 runs with this profile. It is not generated; taking a newer engine's default
 means adding the same rule to it. This repository owns `tests/.clang-tidy`,
-which layers on the root `.clang-tidy`, and `repo_tools/`, which holds its
-House extensions.
+which layers on the root `.clang-tidy`.

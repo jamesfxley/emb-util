@@ -346,7 +346,9 @@ itself.
 
 An `INTERFACE` library has no translation unit, so there is no firmware-side
 `static_assert` to match. Putting the definitions on the `INTERFACE` target
-would propagate build-time values into every installed consumer.
+would propagate build-time values into every installed consumer. The
+installed-package consumer asserts instead that the installed constants equal
+the version of the package it finds, on the host and in both cross trees (AR-3).
 
 ## What belongs in this library
 

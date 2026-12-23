@@ -37,8 +37,8 @@ or `python3 dev.py build --configure-only` first. CI runs one lint job per tree,
 each preparing with `build --configure-only`.
 
 `python3 dev.py check --list` prints every gate with its group and whether it
-applies. The footprint budgets are declared only in
-`repo_tools/footprint.toml`.
+applies. The footprint budgets are declared only in the `[[footprint]]` rows of
+`house.toml`.
 
 The two cross trees, `cross-m33` and `cross-m0plus`, build the headers with
 `arm-none-eabi-gcc` for Cortex-M33 and Cortex-M0+ and need no SDK. They are
@@ -46,13 +46,15 @@ declared in `house.toml` and enabled where `arm-none-eabi-g++` is on `PATH`.
 Without it the cross builds are skipped, and the compile-database and footprint
 gates fail or cannot run because the probe sources and images are missing; the
 CI runner and the development container install the compiler.
-`repo_tools/profiles.py` gives each cross tree its core flags, a Release build
-and the compiler's system include directories for clang-tidy. The `sanitize`
-tree builds the host tree as a Debug build with the sanitiser
+House's `house.cross` profiles give each cross tree its core flags, a Release
+build and the compiler's system include directories for clang-tidy
+(house:AR-37). The Cortex-M33 flags select the `softfp` float ABI. The
+`sanitize` tree builds the host tree as a Debug build with the sanitiser
 `HOUSE_MATRIX_SANITIZE` names (`EMB_UTIL_SANITIZE`): `address` for
 AddressSanitizer and UBSan, `thread` for ThreadSanitizer and UBSan. It is
-built only when that variable is set, as the CI sanitiser legs do for each
-value:
+built only when that variable is set. The two CI `build` jobs pair a Debug host
+build with `address` and a Release host build with `thread`. The `sanitize` tree
+is a Debug build in both, and the lint jobs analyse it under each sanitiser:
 
 ```sh
 HOUSE_MATRIX_SANITIZE=address python3 dev.py check --group build
@@ -60,7 +62,7 @@ HOUSE_MATRIX_SANITIZE=thread python3 dev.py check --group build
 ```
 
 The cross builds use `build-cross-m33/` and `build-cross-m0plus/`. Neither
-probe links an SDK library. The probe's one stub stands in for the C library's
+probe links an SDK library. House's one stub stands in for the C library's
 syscalls, so the probe shows that the headers stand alone. The `footprint` gate,
 in the `firmware` group, reads both header-probe images, so build both trees
 first:
@@ -70,11 +72,6 @@ python3 dev.py build --tree cross-m33
 python3 dev.py build --tree cross-m0plus
 python3 dev.py gate footprint
 ```
-
-`repo_tools/` holds the repository's own House extensions: the two tree
-profiles and the footprint gate. Its tests run with
-`python3 dev.py toolchain run pytest -W error` after
-`python3 dev.py toolchain install --profile tests`.
 
 ## Layout
 
@@ -99,16 +96,12 @@ profiles and the footprint gate. Its tests run with
   path shows what it covers, and `src/` holds exactly the shippable surface.
 - `tests/firmware/header_probe.cpp`: the cross-compiled probe, built in both
   cross trees. Nothing runs it. It exists so that the linker has to resolve what
-  the headers reach (AR-2). `tests/firmware/cross_probe_stub.cpp` supplies the
-  syscall stub that the probes link.
+  the headers reach (AR-2). `house_cxx_add_cross_probe` adds the syscall stub
+  that the probes link.
 - `tests/firmware/testing_probe.cpp`: the same probe for the allocation harness,
   which the umbrella header, and so the header probe, never reaches.
 - `tests/consumer/`: a separate CMake project built against the installed
   package (AR-3).
-- `repo_tools/`: this repository's House extensions: `profiles.py` declares the
-  cross trees, and `gate_footprint.py` is the size gate, with its budgets in
-  `footprint.toml`. `tests/extensions/` tests them, and `cmake/arm-none-eabi.cmake`
-  is the toolchain file the cross trees use.
 - `docs/`: the normative specification, the deviation register and the other
   documents listed in [README.md](README.md).
 
@@ -156,9 +149,10 @@ reason.
   Release build of a harness test compiles.
 - The replacement is complete so that no sanitiser build needs the harness
   compiled out (MR-7). Do not add an ASan guard.
-- The version check lives on the host test target alone, because
+- The version definitions live on the host test target alone, because
   `EMB_UTIL_CMAKE_VERSION_*` on `emb_util::core` would propagate build-time
-  values into every installed consumer (OR-1).
+  values into every installed consumer (OR-1). `tests/consumer/` checks the
+  installed constants against the version of the package it finds (AR-3).
 - `<cstdlib>` must come before `<malloc.h>`, in an include block above the one
   that holds `<malloc.h>`. See [architecture.md](architecture.md#include-order).
 - `measuring()` is decided by the build and never by a reading (MR-8).
