@@ -4,10 +4,10 @@
 // tests instantiate two unrelated error types in one translation unit.
 #include "emb_util/result/result.hpp"
 
-#include <gtest/gtest.h>
-
 #include <cstdint>
 #include <type_traits>
+
+#include <gtest/gtest.h>
 
 using emb_util::Result;
 

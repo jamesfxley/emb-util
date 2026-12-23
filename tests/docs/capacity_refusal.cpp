@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // The three ways to handle a full container, over the names the guide uses.
-#include <emb_util/containers/ring_buffer.hpp>
-#include <emb_util/emb_util.hpp>
 #include <string_view>
+
+#include "emb_util/containers/ring_buffer.hpp"
+#include "emb_util/emb_util.hpp"
 
 namespace doc_examples {
 void capacity_refusal(

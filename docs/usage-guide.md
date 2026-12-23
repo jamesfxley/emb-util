@@ -26,7 +26,7 @@ The umbrella header pulls in everything except the testing harness:
 
 <!-- example: umbrella_include -->
 ```cpp
-#include <emb_util/emb_util.hpp>
+#include "emb_util/emb_util.hpp"
 ```
 
 ## Choosing a byte-order family
@@ -177,7 +177,7 @@ and read it whenever you report status:
 ```cpp
 #include <cstddef>
 
-#include <emb_util/emb_util.hpp>
+#include "emb_util/emb_util.hpp"
 
 int main() {
     my_driver_init();  // allocations here are the baseline, not growth

@@ -3,9 +3,9 @@
 // The seqlock wraps after 2^31 stores and the ring after 2^32. Compiling this
 // separate executable at -O2 keeps it practical without changing the state
 // tested.
-#include <gtest/gtest.h>
-
 #include <cstdint>
+
+#include <gtest/gtest.h>
 
 #include "emb_util/publish/published.hpp"
 #include "emb_util/result/result.hpp"

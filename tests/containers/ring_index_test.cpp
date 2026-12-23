@@ -2,10 +2,10 @@
 // Direct arithmetic tests cover rings beyond RingBuffer (BR-5).
 #include "emb_util/containers/ring_index.hpp"
 
-#include <gtest/gtest.h>
-
 #include <concepts>
 #include <cstddef>
+
+#include <gtest/gtest.h>
 
 using emb_util::ring_index;
 using emb_util::ring_run;

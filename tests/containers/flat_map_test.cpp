@@ -4,14 +4,14 @@
 // unspecified, so assertions check the set of remaining keys, never the order.
 #include "emb_util/containers/flat_map.hpp"
 
-#include <gtest/gtest.h>
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <set>
 #include <type_traits>
+
+#include <gtest/gtest.h>
 
 using emb_util::FlatMap;
 

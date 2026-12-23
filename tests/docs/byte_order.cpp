@@ -3,8 +3,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <emb_util/emb_util.hpp>
 #include <span>
+
+#include "emb_util/emb_util.hpp"
 
 namespace doc_examples {
 void byte_order(const std::array<std::uint8_t, 4>& bytes,
