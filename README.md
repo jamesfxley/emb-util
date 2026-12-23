@@ -28,7 +28,7 @@ Via FetchContent:
 include(FetchContent)
 FetchContent_Declare(emb_util
     GIT_REPOSITORY https://github.com/jamesfxley/emb-util.git
-    GIT_TAG v0.2.0)  # pin the release you build against
+    GIT_TAG v0.3.0)  # pin the release you build against
 FetchContent_MakeAvailable(emb_util)
 
 target_link_libraries(app PRIVATE emb_util::core)
